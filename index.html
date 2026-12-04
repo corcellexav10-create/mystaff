@@ -160,11 +160,8 @@ textarea{resize:vertical;line-height:1.45}
 .obsteps{display:flex;gap:5px}
 .obsteps i{width:22px;height:4px;border-radius:99px;background:var(--line2)}
 .obsteps i.on{background:var(--acc)}
-.obhero{display:flex;flex-direction:column;gap:16px;padding-top:2vh}
-.hero-pitch{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,#0F1F17,#0B1712)}
-.hero-pitch svg{display:block;width:100%;height:auto}
-.hero-pitch .mark.xl{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 24px rgba(0,0,0,.5))}
-@media (prefers-reduced-motion:no-preference){.hero-pitch .run{animation:run 3.2s ease-in-out infinite alternate}.hero-pitch .run2{animation:run2 3.6s ease-in-out infinite alternate}@keyframes run{to{transform:translate(6px,-4px)}}@keyframes run2{to{transform:translate(-5px,4px)}}}
+.obhero{display:flex;flex-direction:column;gap:16px;padding-top:8vh}
+.obhero .mark.xl{width:88px;height:88px;filter:drop-shadow(0 10px 30px rgba(77,124,254,.35))}
 .obhero h1{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em}
 .obhero p{margin:0;color:var(--muted);font-size:16px;max-width:38ch}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--acc2)}
@@ -931,7 +928,7 @@ function renderOB(){
   if(!o){el.hidden=true;el.innerHTML="";return}
   const N=4,st=o.step;let body="",nav="";
   if(st===0){
-    body=`<div class="obhero"><div class="hero-pitch">${heroPitch()}<span class="mark xl" role="img" aria-label="Logo MyStaff"></span></div><span class="eyebrow">Le staff de poche des éducateurs</span><h1>MyStaff</h1><p>Des séances animées qui s'adaptent à ton effectif, les présences en un clic pour les parents, la compo, les convocations et le classement de ta poule. Moins d'administratif, plus de terrain.</p>
+    body=`<div class="obhero"><span class="mark xl" role="img" aria-label="Logo MyStaff"></span><span class="eyebrow">Le staff de poche des éducateurs</span><h1>MyStaff</h1><p>Des séances animées qui s'adaptent à ton effectif, les présences en un clic pour les parents, la compo, les convocations et le classement de ta poule. Moins d'administratif, plus de terrain.</p>
     <ul class="ticks"><li>Séances prêtes en 2 minutes, de U7 à Vétérans</li><li>Lien parents : présent ou absent avec le motif</li><li>Compo, numéros, message de convocation</li><li>Plusieurs équipes, un seul compte</li></ul></div>`;
     nav=`<button class="btn lg full" data-act="obNext">Créer mon équipe</button>`;
   }else if(st===1){
