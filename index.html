@@ -127,6 +127,7 @@ textarea{resize:vertical;line-height:1.45}
 .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .animw{position:relative}.acap{display:flex;gap:8px;align-items:baseline;padding:8px 14px 0;font-size:13px;min-height:20px}.acap b{color:var(--accent,#8AA6FF);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}.acap span{color:var(--ink)}.arrl{padding:6px 14px 0}.arrl svg{display:block}
 .nivc{margin:12px 14px 0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px}.nivc b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}.nivc ul{margin:6px 0 0;padding-left:18px}
+.pq{margin-top:12px;font-size:13.5px;display:flex;flex-direction:column;gap:4px}.pweeks{display:flex;flex-direction:column;gap:6px;margin:12px 0}.pweeks details{border:1px solid var(--line);border-radius:10px;padding:9px 11px}.pweeks details.cur{border-color:#4D7CFE}.pweeks summary{display:flex;justify-content:space-between;cursor:pointer;font-weight:600;font-size:13.5px;list-style:none}.pweeks summary::-webkit-details-marker{display:none}.ps{margin-top:9px;font-size:13px;display:flex;flex-direction:column;gap:3px}.ps b{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.qchips button{font:inherit;font-size:13px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.qchips button:hover{border-color:var(--ink)}.qchips button.go{background:var(--ink);color:var(--bg,#0A0A0B);border-color:var(--ink)}
 .car{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none;overscroll-behavior-x:contain}
 .car::-webkit-scrollbar{display:none}
@@ -425,6 +426,91 @@ const isPast=k=>parseK(k)<TODAY;
 const lastPlayed=()=>S.matches.filter(m=>m.score&&isPast(m.date)).sort((a,b)=>b.date.localeCompare(a.date))[0];
 function presCount(key){const p=S.pres[key]||{};let P_=0,A=0;S.players.forEach(pl=>{if(p[pl.id]==="P")P_++;else if(p[pl.id]==="A")A++});return {P:P_,A,N:S.players.length-P_-A}}
 function selList(m){return S.players.filter(p=>m.sel[p.id])}
+/* =================== Profil joueur et plan individuel =================== */
+const ROLES={GB:["Gardien"],DEF:["Défenseur central","Latéral droit","Latéral gauche"],MIL:["Milieu défensif","Milieu relayeur","Meneur de jeu","Milieu excentré"],ATT:["Ailier","Avant-centre","Second attaquant"]};
+const ROLE_NEED={"Gardien":"dernier rempart et premier relanceur : réflexes, placement, jeu au pied",
+  "Défenseur central":"duels, jeu aérien, relance propre et lecture de la profondeur",
+  "Latéral droit":"allers-retours sur tout le couloir : endurance, vitesse et centres",
+  "Latéral gauche":"allers-retours sur tout le couloir : endurance, vitesse et centres",
+  "Milieu défensif":"récupérer, couvrir, et donner le premier bon ballon",
+  "Milieu relayeur":"il relie défense et attaque : courses box-to-box et duels au milieu",
+  "Meneur de jeu":"créer le décalage : prise d'info, dernière passe, jeu entre les lignes",
+  "Milieu excentré":"largeur, centres et repli défensif",
+  "Ailier":"provoquer en 1 contre 1, vitesse et centres",
+  "Avant-centre":"finir les actions, jouer dos au but, peser sur la défense",
+  "Second attaquant":"faire le lien, appels dans le dos, frappe"};
+const QUALS=["Qualité de passe","Vision du jeu","Vitesse","Dribble","Frappe","Jeu de tête","Endurance","Impact physique","Placement","Récupération","Leadership","Arrêts réflexes","Jeu au pied"];
+const QUAL_USE={"Qualité de passe":"lui confier les relances et le rôle de relais dans les rondos","Vision du jeu":"lui faire annoncer le jeu dans les jeux réduits","Vitesse":"l'utiliser en profondeur et en transition","Dribble":"le laisser provoquer en 1 contre 1 dans le dernier tiers","Frappe":"lui donner les frappes et les coups francs","Jeu de tête":"l'utiliser sur les coups de pied arrêtés","Endurance":"lui confier le pressing et les replis","Impact physique":"le placer dans les duels au milieu","Placement":"lui faire guider la ligne ou le bloc","Récupération":"le placer devant la défense","Leadership":"lui confier l'échauffement ou le brassard","Arrêts réflexes":"le valoriser dans les ateliers de finition","Jeu au pied":"en faire le premier relanceur"};
+// Objectifs : t = séance perso (dose par semaine), c = focus pendant l'entraînement collectif, k = test
+const OBJ={
+  physique:{l:"Impact physique",t:[["Gainage : planche face + côtés","3 × 25 s","3 × 35 s","4 × 40 s","4 × 45 s"],["Squats + fentes alternées","3 × 10","3 × 12","4 × 12","4 × 15"],["Pompes (sur les genoux si besoin)","3 × 6","3 × 8","3 × 10","4 × 10"]],
+    y:[["Jeu du coq : équilibre sur un pied, pousser l'autre épaule contre épaule","5 min","6 min","8 min","8 min"],["Sauts à cloche-pied, gauche puis droite","3 × 8","3 × 10","4 × 10","4 × 12"]],
+    c:"Engager au moins 5 duels épaule contre épaule, protéger le ballon dos au défenseur",k:"Gainage face : temps maximum"},
+  cardio:{l:"Cardio / endurance",t:[["Footing en aisance (on peut parler)","20 min","25 min","30 min","30 min"],["Fractionné 30 s vite / 30 s trot","2 × 6","2 × 8","2 × 10","2 × 10"]],
+    y:[["Jeu de poursuite ou vélo en famille","15 min","20 min","20 min","25 min"]],
+    c:"Dans les jeux réduits, repli immédiat après chaque perte, ne jamais marcher",k:"Course de 6 minutes : distance parcourue"},
+  vitesse:{l:"Vitesse / explosivité",t:[["Sprints de 20 m, récupération complète en marchant","6","8","8","10"],["Départs variés : assis, dos tourné, au signal","6","8","10","10"],["Montées de genoux + talons-fesses","2 × 20 m","3 × 20 m","3 × 20 m","3 × 30 m"]],
+    c:"Accélérer dans les 2 premiers mètres après chaque contrôle",k:"Sprint 30 m chronométré"},
+  piedfaible:{l:"Pied faible",t:[["Passes contre un mur, pied faible uniquement","100","150","200","200"],["Jonglage pied faible","5 min","5 min","8 min","8 min"]],
+    c:"Pendant les rondos, deux touches dont une avec le pied faible",k:"Passes au mur pied faible : réussies sur 20"},
+  finition:{l:"Finition",t:[["Frappes contre un mur, en visant 4 zones","30","40","50","50"],["Contrôle + frappe en 2 touches","20","25","30","30"]],
+    c:"Frapper dès qu'il voit le cadre, en 2 touches maximum",k:"10 frappes à 16 m : combien cadrées"},
+  info:{l:"Prise d'info",t:[["Passes au mur : un parent montre une couleur, il l'annonce avant de contrôler","5 min","8 min","10 min","10 min"],["Regarder 10 min d'un match de son poste et noter quand le joueur regarde autour de lui","10 min","10 min","15 min","15 min"]],
+    c:"Regarder 2 fois par-dessus l'épaule avant chaque réception",k:"Regards avant réception sur 5 min de jeu (compté par le coach)"},
+  duels:{l:"Duels défensifs",t:[["Appuis : pas chassés et changements de direction entre 2 plots","4 × 20 s","5 × 20 s","6 × 20 s","6 × 25 s"],["Gainage dynamique","3 × 20 s","3 × 30 s","4 × 30 s","4 × 30 s"]],
+    c:"En 1 contre 1, se placer de trois-quarts et ne pas plonger",k:"Duels gagnés sur un 1 contre 1 de 10 essais"},
+  conduite:{l:"Dribble / conduite",t:[["Slalom entre 6 plots, intérieur et extérieur du pied","5 min","8 min","10 min","10 min"],["1 contre 1 imaginaire : feinte puis accélération","10","15","20","20"]],
+    c:"Provoquer au moins 3 fois en 1 contre 1 par jeu réduit",k:"Slalom 6 plots aller-retour chronométré"},
+  tete:{l:"Jeu de tête",t:[["Jongles de la tête (ballon léger)","3 min","4 min","5 min","5 min"],["Sauts sur place, bras pour l'impulsion","3 × 8","3 × 10","4 × 10","4 × 10"]],
+    y:[["Contrôles poitrine et cuisse sur ballon lancé","5 min","6 min","8 min","8 min"]],
+    c:"Attaquer le ballon en l'air, ne pas l'attendre",k:"Jongles de la tête sans faire tomber"},
+  mental:{l:"Confiance / mental",t:[["Avant chaque séance : écrire 1 objectif personnel","1","1","1","1"],["Après le match : noter 2 choses réussies et 1 à améliorer","5 min","5 min","5 min","5 min"]],
+    c:"Lui confier une responsabilité (lancer l'échauffement, montrer un exercice)",k:"Auto-évaluation de la confiance, de 1 à 10"},
+  placement:{l:"Placement / lecture du jeu",t:[["Revoir 10 actions de son poste en vidéo et dire où il aurait été","15 min","15 min","20 min","20 min"]],
+    c:"Avant chaque action, se demander : où est le ballon, où est mon adversaire, où est l'espace",k:"Le coach note les bons placements sur un match"},
+  relance:{l:"Relance au pied",t:[["Passes contre un mur, des deux pieds","80","100","120","150"],["Dégagements et passes longues vers une cible","15","20","25","25"]],
+    c:"Relancer court au sol dès que c'est possible, en moins de 5 secondes",k:"Relances réussies sur un match"}};
+const WEEKS=["Découverte","Progression","Intensité","Test et bilan"];
+FEAT.plans=["Plans individuels","Pour chaque joueur : son poste précis, ses qualités et ses objectifs. MyStaff génère un plan de 4 semaines, à la maison et à l'entraînement."];
+const young=()=>ageOf(S.team.cat)<12;
+function objWork(id){const o=OBJ[id];if(!o)return [];return young()&&o.y?o.y:o.t}
+function planWeek(p){if(!p.planStart)return 1;return Math.max(1,Math.min(4,Math.floor((TODAY-parseK(p.planStart))/(7*864e5))+1))}
+function playerPlan(p){
+  const ob=(p.obj||[]).filter(id=>OBJ[id]);if(!ob.length)return null;
+  return WEEKS.map((nm,w)=>{
+    const A=[],B=[];
+    ob.forEach((id,i)=>{const W=objWork(id);W.forEach((x,j)=>{const it={o:OBJ[id].l,l:x[0],d:x[w+1]};((i+j)%2?B:A).push(it)})});
+    if(!B.length&&A.length>1)B.push(A.pop());
+    return {nm,A,B:B.length?B:A.slice(),min:Math.min(45,20+5*Math.max(A.length,B.length)+(w>1?5:0))}})}
+function planText(p){
+  const pl=playerPlan(p);if(!pl)return "";
+  let t=`Plan individuel de ${p.nom}${p.role?` · ${p.role}`:""}\nObjectifs : ${(p.obj||[]).map(id=>OBJ[id].l).join(", ")}\n2 séances par semaine à la maison, en plus des entraînements.\n`;
+  pl.forEach((w,i)=>{t+=`\nSemaine ${i+1} · ${w.nm}\n Séance 1 : ${w.A.map(x=>`${x.l} (${x.d})`).join(" ; ")}\n Séance 2 : ${w.B.map(x=>`${x.l} (${x.d})`).join(" ; ")}\n`});
+  t+=`\nTests en fin de 4e semaine : ${(p.obj||[]).map(id=>OBJ[id].k).join(" ; ")}.\nÉchauffement de 5 min avant chaque séance, et on arrête en cas de douleur.\n${S.team.coach}`;
+  return t}
+function profileCard(p){
+  const roles=ROLES[p.poste]||[];
+  return `<div class="card"><span class="lbl">Profil</span>
+  <div class="field"><span class="lbl">Rôle précis</span><div class="chips">${roles.map(r=>`<button class="chip" data-act="prole" data-id="${p.id}" data-v="${esc(r)}" aria-pressed="${p.role===r}">${esc(r)}</button>`).join("")}</div>${p.role&&ROLE_NEED[p.role]?`<div class="note">${esc(_cap(ROLE_NEED[p.role]))}.</div>`:""}</div>
+  <div class="field"><span class="lbl">Ses qualités</span><div class="chips">${QUALS.filter(q=>p.poste==="GB"||!["Arrêts réflexes","Jeu au pied"].includes(q)).map(q=>`<button class="chip" data-act="pqual" data-id="${p.id}" data-v="${esc(q)}" aria-pressed="${(p.qual||[]).includes(q)}">${esc(q)}</button>`).join("")}</div></div>
+  <div class="field"><span class="lbl">À faire progresser (3 maximum)</span><div class="chips">${Object.entries(OBJ).filter(([id])=>p.poste==="GB"||id!=="relance").map(([id,o])=>`<button class="chip" data-act="pobj" data-id="${p.id}" data-v="${id}" aria-pressed="${(p.obj||[]).includes(id)}">${esc(o.l)}</button>`).join("")}</div></div></div>`}
+function planCard(p){
+  if(!(p.obj||[]).length)return `<div class="card"><span class="lbl">Plan individuel</span><div class="note">Choisis au moins un objectif ci-dessus : MyStaff prépare un plan de 4 semaines pour ${esc(p.nom)}, à la maison et pendant les entraînements.</div></div>`;
+  if(!isPro())return lockedCard("plans");
+  const pl=playerPlan(p),cw=planWeek(p),qs=(p.qual||[]).filter(q=>QUAL_USE[q]);
+  let h=`<div class="card hl"><div class="row sp"><span class="lbl">Plan individuel · 4 semaines</span><span class="sub">semaine ${cw}/4</span></div>
+  <div class="big">${esc(p.nom)}${p.role?` · ${esc(p.role)}`:""}</div>
+  <div class="note">Objectifs : <b style="color:var(--ink)">${(p.obj||[]).map(id=>esc(OBJ[id].l)).join(", ")}</b>${p.role&&ROLE_NEED[p.role]?`. Au poste de ${esc(p.role.toLowerCase())}, ${esc(ROLE_NEED[p.role])}.`:"."}</div>`;
+  if(qs.length)h+=`<div class="pq"><span class="lbl">S'appuyer sur ses qualités</span>${qs.map(q=>`<div><b>${esc(q)}</b> : ${esc(QUAL_USE[q])}.</div>`).join("")}</div>`;
+  h+=`<div class="pq"><span class="lbl">Pendant les entraînements</span>${(p.obj||[]).map(id=>`<div>${esc(OBJ[id].c)}.</div>`).join("")}</div>`;
+  h+=`<div class="pweeks">${pl.map((w,i)=>`<details class="pw${i+1===cw?" cur":""}" ${i+1===cw?"open":""}><summary><span>Semaine ${i+1} · ${w.nm}</span><span class="note">2 × ${w.min} min</span></summary>${[["Séance 1",w.A],["Séance 2",w.B]].map(([n,L])=>`<div class="ps"><b>${n}</b>${L.map(x=>`<div class="row sp"><span>${esc(x.l)}</span><span class="tw">${esc(x.d)}</span></div>`).join("")}</div>`).join("")}${i===3?`<div class="ps"><b>Tests</b>${(p.obj||[]).map(id=>`<div>${esc(OBJ[id].k)}</div>`).join("")}</div>`:""}</details>`).join("")}</div>
+  <div class="row"><button class="btn sm" data-act="copyPlan" data-id="${p.id}">Copier pour ${esc(p.nom)} et ses parents</button><button class="btn sm sec" data-act="restartPlan" data-id="${p.id}">Recommencer en semaine 1</button></div>
+  <div class="note">Échauffement de 5 min avant chaque séance. ${young()?"Exercices adaptés à l'âge, sans charge.":"Sans matériel de musculation, au poids du corps."}</div></div>`;
+  return h}
+function focusCard(){
+  const ps=S.players.filter(p=>(p.obj||[]).length);if(!ps.length||!isPro())return "";
+  return `<div class="card"><span class="lbl">Focus individuels du jour</span>${ps.slice(0,8).map(p=>`<div class="row sp" style="align-items:flex-start;gap:10px"><b>${esc(p.nom)}</b><span class="note" style="text-align:right">${esc(OBJ[p.obj[0]].c)}</span></div>`).join("")}</div>`}
+
 /* =================== Moteur d'animation =================== */
 const ANIMS=[];let animN=0;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -866,11 +952,12 @@ function buildMsg(m){
 function shPlayer(id){
   const p=P(id);if(!p)return {title:"",body:""};const r=presRate(id);
   const rows=S.matches.filter(m=>m.stats?.[id]).map(m=>{const s=m.stats[id];return `<tr><td>${fmtD(m.date)} <span class="note">${esc(m.adv)}</span></td><td class="tw">${s.min||0}'</td><td class="tw">${s.buts||0}</td><td class="tw">${s.pd||0}</td></tr>`}).join("");
-  return {title:p.nom,body:`<div class="card hl"><div class="row"><span class="num" style="width:48px;height:48px;font-size:20px">${esc(p.nom[0])}</span><div class="grow"><div class="big">${esc(p.nom)}</div><div class="sub">${POSTES[p.poste].slice(0,-1)}</div></div><div style="text-align:right"><div class="big tw">${r?r.pct+" %":"–"}</div><div class="note">${r?`présence (${r.p}/${r.t})`:"présence"}</div></div></div>
+  return {title:p.nom,body:`<div class="card hl"><div class="row"><span class="num" style="width:48px;height:48px;font-size:20px">${esc(p.nom[0])}</span><div class="grow"><div class="big">${esc(p.nom)}</div><div class="sub">${p.role?esc(p.role):POSTES[p.poste].slice(0,-1)}${(p.qual||[]).length?` · ${esc(p.qual.slice(0,2).join(", ").toLowerCase())}`:""}</div></div><div style="text-align:right"><div class="big tw">${r?r.pct+" %":"–"}</div><div class="note">${r?`présence (${r.p}/${r.t})`:"présence"}</div></div></div>
   <div class="field"><label class="lbl" for="pp-nom">Prénom</label><input type="text" id="pp-nom" value="${esc(p.nom)}"></div>
   <div class="field"><label class="lbl" for="pp-poste">Poste</label><select id="pp-poste">${Object.keys(POSTES).map(k=>`<option value="${k}" ${p.poste===k?"selected":""}>${POSTES[k].slice(0,-1)}</option>`).join("")}</select></div>
   <div class="note">Le numéro se choisit match par match, dans la compo.</div>
   <button class="btn sm" data-act="savePlayer" data-id="${id}">Enregistrer</button></div>
+  ${profileCard(p)}${planCard(p)}
   ${isPro()?`<div class="card"><span class="lbl">Matchs joués</span>${rows?`<div class="scroll"><table><thead><tr><th>Match</th><th>Min</th><th>Buts</th><th>PD</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="note">Aucun match saisi.</div>`}</div>`:""}
   <button class="btn sec" data-act="delPlayer" data-id="${id}">${ui.confirmDel===id?"Confirmer : retirer de l'effectif":"Retirer de l'effectif"}</button>`};
 }
@@ -957,6 +1044,7 @@ function shEx(i){
 function shView(){
   const se=ui.curSeance;if(!se)return {title:"Séance",body:""};const th=THEME_INFO[se.theme],date=ui.sp.date;
   let b=`<div class="card hl"><span class="lbl">${date?cap(fmtLong(date)):"Séance"} · ${esc(tLabel(S))} · ${se.eff} joueurs · ${se.D} min · niveau ${niv().l.toLowerCase()}</span><div class="big">${esc(th.l)} : ${esc(se.prec)}</div><div class="pts">${se.points.map(p=>`<div>${esc(p)}</div>`).join("")}</div></div>`;
+  b+=focusCard();
   se.blocks.forEach((bl,i)=>{const e=bl.ex;
     b+=`<article class="blk"><div class="bh"><div><div class="ph">${i+1}. ${esc(bl.ph)}</div><h3>${esc(e.nom)}</h3></div><span class="mins">${bl.d} min</span></div>${e.an?(isPro()?regAnim(e.an):animSVG(e.an,-1)):""}${nivCard(e)}<div class="bb">${e.org?`<div>${esc(e.org)}</div>`:""}${bl.grp?`<div class="note"><b style="color:var(--ink)">${esc(bl.grp)}</b></div>`:""}<ul>${e.cons.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>${e.pts?`<div class="pts">${e.pts.map(p=>`<div>${esc(p)}</div>`).join("")}</div>`:""}</div></article>`});
   b+=`<button class="btn full" data-act="saveSeance" ${date?"":"disabled"}>${date?"Enregistrer pour le "+fmtD(date):"Aucun entraînement à venir"}</button>`;
@@ -1359,7 +1447,7 @@ const A={
   bulkAdd:()=>{const L=val("bulk").split(/\r?\n|;/).map(s=>s.trim()).filter(Boolean);if(!L.length){toast("Colle au moins un prénom");return}
     L.forEach(l=>{const m=l.match(/^(.*?)[\s,]+(GB|G|DEF|D|MIL|M|ATT|A)$/i);let nom=l,po="MIL";if(m){nom=m[1].trim();po={G:"GB",GB:"GB",D:"DEF",DEF:"DEF",M:"MIL",MIL:"MIL",A:"ATT",ATT:"ATT"}[m[2].toUpperCase()]}nom=nom.replace(/^\d+[.)\s-]*/,"").trim();if(nom)S.players.push({id:uid(),nom,poste:po})});
     ui.addP=false;save();render(true);toast(`${L.length} joueur${L.length>1?"s":""} ajouté${L.length>1?"s":""}`)},
-  savePlayer:t=>{const p=P(t.dataset.id);p.nom=val("pp-nom").trim()||p.nom;p.poste=val("pp-poste");save();render(true);toast("Enregistré")},
+  savePlayer:t=>{const p=P(t.dataset.id);p.nom=val("pp-nom").trim()||p.nom;p.poste=val("pp-poste");if(p.role&&!(ROLES[p.poste]||[]).includes(p.role))p.role=null;save();render(true);toast("Enregistré")},
   delPlayer:t=>{const id=t.dataset.id;if(ui.confirmDel!==id){ui.confirmDel=id;renderSheet(true);return}S.players=S.players.filter(p=>p.id!==id);save();ui.sheet=null;render();toast("Joueur retiré")},
   /* réglages */
   stcat:t=>{readSettings();const old=cat().n,oldLabel=CATS[S.team.cat].label;S.team.cat=t.dataset.v;if(S.team.label===oldLabel)S.team.label=CATS[t.dataset.v].label;S.team.matchMin=null;ui.sp.cat=t.dataset.v;const n=cat().n;S.matches.forEach(m=>{if(n!==old||!genForm(m.formation,n)){m.formation=PRESETS[n][0];m.pos=null;m.slots={};m.nums={}}});save();render(true)},
@@ -1402,5 +1490,13 @@ document.getElementById("app").insertAdjacentHTML("beforeend",`<datalist id="dis
 render();
 requestAnimationFrame(frame);
 (async()=>{try{if(window.claude?.use){const s=await window.claude.use("sample");if(s){ui.sample=s;if(S)render(true)}}}catch(e){}})();
+
+Object.assign(A,{
+  prole:t=>{const p=P(t.dataset.id);p.role=p.role===t.dataset.v?null:t.dataset.v;save();render(true)},
+  pqual:t=>{const p=P(t.dataset.id),v=t.dataset.v,q=p.qual||[];p.qual=q.includes(v)?q.filter(x=>x!==v):[...q,v];save();render(true)},
+  pobj:t=>{const p=P(t.dataset.id),v=t.dataset.v,o=p.obj||[];if(!o.includes(v)&&o.length>=3){toast("3 objectifs maximum");return}p.obj=o.includes(v)?o.filter(x=>x!==v):[...o,v];if(!p.planStart||!o.length)p.planStart=dkey(TODAY);save();render(true)},
+  restartPlan:t=>{const p=P(t.dataset.id);p.planStart=dkey(TODAY);save();render(true);toast("Plan relancé en semaine 1")},
+  copyPlan:async t=>{const tx=planText(P(t.dataset.id));try{await navigator.clipboard.writeText(tx);toast("Plan copié : colle-le dans ton message")}catch(e){toast("Copie impossible sur cet appareil")}}
+});
 </script>
 </body></html>
