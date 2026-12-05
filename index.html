@@ -125,6 +125,9 @@ textarea{resize:vertical;line-height:1.45}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
 .legend span{display:flex;align-items:center;gap:5px}
 .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.animw{position:relative}.acap{display:flex;gap:8px;align-items:baseline;padding:8px 14px 0;font-size:13px;min-height:20px}.acap b{color:var(--accent,#8AA6FF);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}.acap span{color:var(--ink)}.arrl{padding:6px 14px 0}.arrl svg{display:block}
+.nivc{margin:12px 14px 0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px}.nivc b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}.nivc ul{margin:6px 0 0;padding-left:18px}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.qchips button{font:inherit;font-size:13px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.qchips button:hover{border-color:var(--ink)}.qchips button.go{background:var(--ink);color:var(--bg,#0A0A0B);border-color:var(--ink)}
 .car{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none;overscroll-behavior-x:contain}
 .car::-webkit-scrollbar{display:none}
 .car>*{scroll-snap-align:center;min-width:0}
@@ -341,8 +344,14 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const monday=d=>addD(d,-((d.getDay()+6)%7));
 const monKey=d=>dkey(monday(d));
 function defSeason(){const y=TODAY.getMonth()>=7?TODAY.getFullYear():TODAY.getFullYear()-1;return {start:`${y}-09-01`,end:`${y+1}-06-20`,off:[]}}
+const NIV={decouverte:{l:"Découverte",k:-1,d:"Débutants, peu d'expérience",c:["Touches libres","Grands espaces","Beaucoup de réussite"]},
+  district:{l:"District",k:0,d:"Niveau standard de district",c:["3 touches maximum","Espaces normaux"]},
+  d1:{l:"District élite",k:1,d:"Haut de tableau, premières divisions",c:["2 touches maximum","Espace réduit de 10 %"]},
+  regional:{l:"Régional",k:2,d:"Ligue, niveau régional",c:["1 à 2 touches","Espace réduit de 20 %","Intensité haute"]}};
+const niv=()=>NIV[S.team.niveau]||NIV.district;
+function nivCard(e){const n=niv(),v=n.k>=1?e.plus:n.k<0?e.moins:null;return `<div class="nivc"><b>Pour ton niveau · ${n.l}</b>${n.c.join(" · ")}${v?`<div style="margin-top:4px"><span class="note">${n.k>=1?"Variante plus dure":"Variante plus facile"} :</span> ${esc(v)}</div>`:""}</div>`}
 function newTeam(c,label,o){
-  return {id:uid(),team:{nom:o.club||"Mon club",label:label||CATS[c].label,cat:c,coach:o.coach?"Coach "+o.coach:"Le coach",matchMin:null},
+  return {id:uid(),team:{nom:o.club||"Mon club",label:label||CATS[c].label,cat:c,coach:o.coach?"Coach "+o.coach:"Le coach",matchMin:null,niveau:o.niveau||"district",focus:[]},
     train:{days:(o.days||[2,4]).slice(),h:o.h||"18:30",end:o.end||"20:00",lieu:o.lieu||""},season:o.season?{...o.season,off:[]}:defSeason(),
     extra:[],cancel:[],players:[],matches:[],pres:{},mot:{},seances:{},chat:[],table:{rows:[],upd:null},fff:""};
 }
@@ -376,9 +385,9 @@ function lockedCard(f){return `<div class="card hl"><div class="row sp"><span cl
   <button class="btn" data-act="trial">Essai gratuit 14 jours, sans condition</button><button class="link" data-act="plans" style="align-self:flex-start">Comparer les offres</button></div>`}
 
 const ui={tab:"home",sheet:null,effSub:"joueurs",calSub:"agenda",addP:false,pick:null,chatBusy:false,ob:null,sp:null};
-function resetSp(){ui.sp=S?{date:null,cat:S.team.cat,eff:null,dur:null,axe:CATS[S.team.cat].age<11?"technique":"tactique",theme:CATS[S.team.cat].age<11?"conduite":"transition-off",prec:null,pk:{w:0,s1:0,s2:0}}:null}
+function resetSp(){const fo=S&&(S.team.focus||[]).find(id=>THEME_INFO[id]&&themeOK(id,S.team.cat));ui.sp=S&&fo?{date:null,cat:S.team.cat,eff:null,dur:null,axe:THEME_INFO[fo].axe,theme:fo,prec:null,pk:{w:0,s1:0,s2:0}}:S?{date:null,cat:S.team.cat,eff:null,dur:null,axe:CATS[S.team.cat].age<11?"technique":"tactique",theme:CATS[S.team.cat].age<11?"conduite":"transition-off",prec:null,pk:{w:0,s1:0,s2:0}}:null}
 resetSp();
-if(!DB.teams.length)ui.ob={step:0,coach:DB.acc.coach||"",club:DB.acc.club||"",district:DB.acc.district||"",cats:[],days:[2,4],h:"18:30",end2:"20:00",lieu:"",start:defSeason().start,end:defSeason().end};
+if(!DB.teams.length)ui.ob={step:0,coach:DB.acc.coach||"",club:DB.acc.club||"",district:DB.acc.district||"",cats:[],niveau:"district",days:[2,4],h:"18:30",end2:"20:00",lieu:"",start:defSeason().start,end:defSeason().end};
 
 /* =================== Utilitaires =================== */
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -462,6 +471,94 @@ function frame(ts){
     svg.querySelectorAll("[data-b]").forEach(c=>{const tr=an.balls[+c.dataset.b];const a=tr[Math.min(kk,tr.length-1)],b=tr[Math.min(kk+1,tr.length-1)];let q;
       if(typeof a==="number"&&a===b){const pp=lerp(ppos(an.pl[a],kk),ppos(an.pl[a],kk+1));q=[pp[0]+5,pp[1]+4]}else q=lerp(bpos(an,tr,kk),bpos(an,tr,kk+1));
       c.setAttribute("cx",q[0]);c.setAttribute("cy",q[1])});
+  });
+  if(!RM)requestAnimationFrame(frame);
+}
+
+/* =================== Flèches et étapes (surcharge du moteur) =================== */
+const PRE=700;
+const _d=(A,B)=>Math.hypot(B[0]-A[0],B[1]-A[1]);
+function _short(A,B,a,b){const L=_d(A,B)||1;if(a+b>L*.6){const r=L*.6/(a+b);a*=r;b*=r}const ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L;return [[A[0]+ux*a,A[1]+uy*a],[B[0]-ux*b,B[1]-uy*b]]}
+function _wave(A,B){const L=_d(A,B),n=Math.max(2,Math.round(L/9)),ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L;let s=`M${A[0].toFixed(1)} ${A[1].toFixed(1)}`;
+  for(let i=1;i<=n*4;i++){const t=i/(n*4),w=i===n*4?0:Math.sin(t*n*2*Math.PI)*2.6;s+=` L${(A[0]+(B[0]-A[0])*t-uy*w).toFixed(1)} ${(A[1]+(B[1]-A[1])*t+ux*w).toFixed(1)}`}return s}
+// Déduit les actions de chaque étape : passe / frappe, conduite, course
+function animSteps(an){
+  const K=kfLen(an),out=[];
+  for(let k=0;k<K-1;k++){
+    const st={pass:[],cond:[],run:[]},carry=new Set();
+    (an.balls||[]).forEach(t=>{const a=t[Math.min(k,t.length-1)],b=t[Math.min(k+1,t.length-1)];
+      const A=bpos(an,t,k),B=bpos(an,t,k+1);if(_d(A,B)<4)return;
+      if(typeof a==="number"&&a===b){carry.add(a);st.cond.push({A,B})}
+      else st.pass.push({A,B,shot:Array.isArray(b)&&typeof a==="number"&&(an.goals||[]).length>0})});
+    an.pl.forEach((p,i)=>{if(carry.has(i))return;const A=ppos(p,k),B=ppos(p,k+1);if(_d(A,B)>6)st.run.push({A,B,c:COL[p[0]],t:p[0],i})});
+    out.push(st)}
+  return out}
+function stepLabel(an,st,k){
+  if(an.steps&&an.steps[k])return an.steps[k];
+  const parts=[];
+  const sh=st.pass.filter(x=>x.shot).length,ps=st.pass.length-sh;
+  if(ps)parts.push(ps>1?`${ps} passes`:"Passe");
+  if(sh)parts.push("Frappe");
+  if(st.cond.length)parts.push("Conduite de balle");
+  if(st.run.length)parts.push(st.run.length>1?`${st.run.length} déplacements`:"Déplacement");
+  return parts.join(" + ")||"Replacement"}
+function animSVG(an,idx){
+  const id="m"+(++animN),W=300,H=190,stat=idx<0||RM;
+  let g=`<defs>${Object.keys(COL).map(c=>`<marker id="${id}${c}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="${COL[c]}"/></marker>`).join("")}<marker id="${id}w" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker><marker id="${id}c" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--warn)"/></marker></defs>`;
+  for(let i=0;i<6;i++)g+=`<rect x="${i*50}" y="0" width="50" height="${H}" fill="${i%2?"#13281C":"#152C1F"}"/>`;
+  g+=`<rect x="6" y="6" width="${W-12}" height="${H-12}" fill="none" stroke="var(--chalk)" stroke-width="1.2"/>`;
+  if(an.mid)g+=`<line x1="150" y1="6" x2="150" y2="${H-6}" stroke="var(--chalk)" stroke-width="1"/><circle cx="150" cy="95" r="22" fill="none" stroke="var(--chalk)" stroke-width="1"/>`;
+  (an.zones||[]).forEach(([x,y,w,h])=>g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(77,124,254,.08)" stroke="rgba(138,166,255,.6)" stroke-dasharray="5 4"/>`);
+  if(an.circle)g+=`<circle cx="${an.circle[0]}" cy="${an.circle[1]}" r="${an.circle[2]}" fill="rgba(77,124,254,.07)" stroke="rgba(138,166,255,.6)" stroke-dasharray="5 4"/>`;
+  if(an.ladder){const [x,y,n]=an.ladder;for(let i=0;i<n;i++)g+=`<rect x="${x+i*12}" y="${y}" width="12" height="14" fill="none" stroke="var(--warn)" stroke-width="1.2"/>`}
+  (an.hurdles||[]).forEach(([x,y])=>g+=`<path d="M${x-8} ${y+8}V${y-8}M${x+8} ${y+8}V${y-8}M${x-8} ${y-6}H${x+8}" stroke="var(--cone)" stroke-width="2" fill="none"/>`);
+  (an.goals||[]).forEach(([x,y,s,h])=>g+=`<path d="M${x} ${y-h/2} h${s==="r"?6:-6} v${h} h${s==="r"?-6:6}" fill="none" stroke="#fff" stroke-width="2.2"/>`);
+  (an.cones||[]).forEach(([x,y])=>g+=`<path d="M${x-4} ${y+3}L${x} ${y-5}L${x+4} ${y+3}Z" fill="var(--cone)"/>`);
+  const steps=animSteps(an);
+  steps.forEach((st,k)=>{
+    let s="",badge=null;
+    st.run.forEach(r=>{const [A,B]=_short(r.A,r.B,8,8);if(_d(A,B)<3)return;s+=`<path d="M${A[0].toFixed(1)} ${A[1].toFixed(1)}L${B[0].toFixed(1)} ${B[1].toFixed(1)}" stroke="${r.c}" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#${id}${r.t})"/>`;badge=badge||A});
+    st.cond.forEach(r=>{const [A,B]=_short(r.A,r.B,4,6);s+=`<path d="${_wave(A,B)}" stroke="var(--warn)" stroke-width="1.5" fill="none" stroke-linejoin="round" marker-end="url(#${id}c)"/>`;badge=A});
+    st.pass.forEach(r=>{const [A,B]=_short(r.A,r.B,5,6);s+=`<path d="M${A[0].toFixed(1)} ${A[1].toFixed(1)}L${B[0].toFixed(1)} ${B[1].toFixed(1)}" stroke="#fff" stroke-width="${r.shot?2.4:1.8}" fill="none" marker-end="url(#${id}w)"/>`;badge=A});
+    if(!s)return;
+    if(badge){const bx=Math.min(W-10,Math.max(10,badge[0]-9)),by=Math.min(H-10,Math.max(10,badge[1]-10));s+=`<circle cx="${bx}" cy="${by}" r="6.2" fill="#0A0A0B" stroke="#fff" stroke-width="1"/><text x="${bx}" y="${by+2.9}" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="inherit">${k+1}</text>`}
+    g+=`<g class="stp" data-k="${k}" style="opacity:${stat?.85:0}">${s}</g>`});
+  g+=`<g class="dyn">`;
+  an.pl.forEach((p,i)=>{const q=ppos(p,0);g+=`<circle data-p="${i}" cx="${q[0]}" cy="${q[1]}" r="6.5" fill="${COL[p[0]]}" stroke="#0A0A0B" stroke-width="1.5"/>`});
+  (an.balls||[]).forEach((t,i)=>{const q=bpos(an,t,0);g+=`<circle data-b="${i}" cx="${q[0]}" cy="${q[1]}" r="3.4" fill="#fff" stroke="#0A0A0B" stroke-width="1"/>`});
+  g+=`</g>`;
+  return `<svg class="anim" viewBox="0 0 ${W} ${H}" data-anim="${idx}" role="img" aria-label="Schéma de l'exercice en ${steps.length} étapes">${g}</svg>`;
+}
+const ARROWS=`<div class="legend arrl"><span><svg width="22" height="8"><path d="M1 4H17" stroke="#fff" stroke-width="1.8"/><path d="M15 1L21 4L15 7z" fill="#fff"/></svg>Passe</span><span><svg width="22" height="8"><path d="M1 4H17" stroke="var(--teamA)" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M15 1L21 4L15 7z" fill="var(--teamA)"/></svg>Course</span><span><svg width="22" height="8"><path d="M1 4Q3 1 5 4T9 4T13 4T17 4" stroke="var(--warn)" stroke-width="1.5" fill="none"/><path d="M15 1L21 4L15 7z" fill="var(--warn)"/></svg>Conduite</span></div>`;
+function regAnim(an){
+  const i=ANIMS.length;ANIMS.push(an);an._st=an._st||animSteps(an);
+  const N=an._st.length;
+  return `<div class="animw">${animSVG(an,i)}<div class="acap" data-cap="${i}"><b>${RM?`${N} étapes`:`Étape 1/${N}`}</b><span>${esc(RM?"Toutes les actions sont affichées":stepLabel(an,an._st[0],0))}</span></div>${ARROWS}</div>`}
+function frame(ts){
+  document.querySelectorAll("svg[data-anim]").forEach(svg=>{
+    const idx=+svg.dataset.anim,an=ANIMS[idx];if(!an)return;
+    const K=kfLen(an),N=K-1,U=PRE+SEG,cyc=N*U+HOLD;
+    if(RM||N<1)return;
+    const t=ts%cyc,hold=t>=N*U;
+    const k=hold?N-1:Math.floor(t/U),loc=hold?U:t-k*U;
+    const f=loc<PRE?0:ease(Math.min(1,(loc-PRE)/SEG));
+    const lerp=(A,B)=>[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];
+    const dyn=svg.querySelector(".dyn");
+    if(dyn)dyn.style.opacity=t>cyc-220?Math.max(0,(cyc-t)/220):t<180?t/180:1;
+    svg.querySelectorAll(".stp").forEach(g=>{const j=+g.dataset.k;let o;
+      if(hold)o=Math.max(0,.85*(1-(t-N*U)/HOLD*1.2));
+      else if(j<k)o=.18;else if(j>k)o=0;else o=loc<PRE?Math.min(1,loc/(PRE*.6)):1;
+      g.style.opacity=o});
+    const st=an._st||(an._st=animSteps(an)),moving=new Set(((st[k]||{}).run||[]).map(r=>r.i));
+    svg.querySelectorAll("[data-p]").forEach(c=>{const i=+c.dataset.p,p=an.pl[i],q=lerp(ppos(p,k),ppos(p,k+1));c.setAttribute("cx",q[0]);c.setAttribute("cy",q[1]);
+      const m=!hold&&moving.has(i);c.setAttribute("stroke",m?"#fff":"#0A0A0B");c.setAttribute("stroke-width",m?"2":"1.5")});
+    svg.querySelectorAll("[data-b]").forEach(c=>{const tr=an.balls[+c.dataset.b];const a=tr[Math.min(k,tr.length-1)],b=tr[Math.min(k+1,tr.length-1)];let q;
+      if(typeof a==="number"&&a===b){const pp=lerp(ppos(an.pl[a],k),ppos(an.pl[a],k+1));q=[pp[0]+5,pp[1]+4]}else q=lerp(bpos(an,tr,k),bpos(an,tr,k+1));
+      c.setAttribute("cx",q[0]);c.setAttribute("cy",q[1])});
+    const cap=svg.parentNode&&svg.parentNode.querySelector(`[data-cap="${idx}"]`),key=hold?"h":String(k);
+    if(cap&&cap.dataset.k!==key){cap.dataset.k=key;
+      cap.firstChild.textContent=hold?`${N} étapes`:`Étape ${k+1}/${N}`;
+      cap.lastChild.textContent=hold?"On recommence":stepLabel(an,st[k],k)}
   });
   if(!RM)requestAnimationFrame(frame);
 }
@@ -653,8 +750,8 @@ function vDebrief(){
   const lp=lastPlayed();
   if(lp)h+=`<div class="card" style="padding:10px 12px"><div class="row sp"><span class="lbl">Match analysé</span><span class="sub">${fmtD(lp.date)}</span></div><div><b>${esc(tLabel(S))} ${lp.score[0]} - ${lp.score[1]} ${esc(lp.adv)}</b> <span class="note">· ${Object.keys(lp.stats||{}).length?"stats prises en compte":"pas de stats saisies"}</span></div></div>`;
   else h+=`<div class="note">Aucun score saisi pour l'instant : le debrief marche quand même, raconte simplement le match.</div>`;
-  h+=`<div class="chat" id="chat"><div class="msg bot">Raconte-moi le match : ce qui a marché, ce qui a coincé, les moments clés. Je ressors les points forts et faibles, puis je te propose une séance adaptée.</div>`;
-  S.chat.forEach(t=>{h+=t.role==="user"?`<div class="msg me">${esc(t.content)}</div>`:`<div class="msg bot">${md(t.show||t.content)}${t.plan?`<div style="margin-top:10px"><button class="btn sm" data-act="usePlan" data-v="${esc(JSON.stringify(t.plan))}">Préparer : ${esc(THEME_INFO[t.plan.theme]?.l||"")} · ${esc(t.plan.prec||"")}</button></div>`:""}</div>`});
+  h+=`<div class="chat" id="chat"><div class="msg bot">Raconte-moi le match, même en deux mots. Je te pose quelques questions pour bien comprendre, puis je t'explique ce qui a marché, ce qui a coincé et pourquoi, avec une séance adaptée.</div>`;
+  S.chat.forEach((t,i)=>{h+=t.role==="user"?`<div class="msg me">${esc(t.content)}</div>`:`<div class="msg bot">${md(t.show||t.content)}${t.ch&&i===S.chat.length-1&&!ui.chatBusy?`<div class="qchips">${t.ch.map(c=>`<button class="${c==="Analyse maintenant"?"go":""}" data-act="suggest" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}${t.plan?`<div style="margin-top:10px"><button class="btn sm" data-act="usePlan" data-v="${esc(JSON.stringify(t.plan))}">Préparer : ${esc(THEME_INFO[t.plan.theme]?.l||"")} · ${esc(t.plan.prec||"")}</button></div>`:""}</div>`});
   if(ui.chatBusy)h+=`<div class="msg bot" id="live">Analyse en cours…</div>`;
   h+=`</div>`;
   if(!S.chat.length)h+=`<div class="chips">${["On a subi sur les côtés et pris des buts sur centres","Bonne pression haute mais on perd le ballon trop vite","On se crée des occasions mais on ne cadre pas","On s'est fait contrer à chaque perte de balle"].map(s=>`<button class="chip" data-act="suggest" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
@@ -784,6 +881,8 @@ function shSettings(){
   <div class="grid2"><div class="field"><label class="lbl" for="st-label">Nom de l'équipe</label><input type="text" id="st-label" value="${esc(S.team.label)}" placeholder="U15 A"></div><div class="field"><label class="lbl" for="st-nom">Club</label><input type="text" id="st-nom" value="${esc(S.team.nom)}"></div></div>
   <div class="field"><label class="lbl" for="st-coach">Signature des messages</label><input type="text" id="st-coach" value="${esc(S.team.coach)}"></div>
   <div class="field"><span class="lbl">Catégorie</span><div class="chips">${Object.keys(CATS).map(k=>`<button class="chip" data-act="stcat" data-v="${k}" aria-pressed="${S.team.cat===k}">${CATS[k].label}</button>`).join("")}</div><div class="note">${cat().prat} · ballon ${cat().ballon}</div></div>
+  <div class="field"><span class="lbl">Niveau</span><div class="chips">${Object.entries(NIV).map(([k,n])=>`<button class="chip" data-act="stniv" data-v="${k}" aria-pressed="${(S.team.niveau||"district")===k}">${n.l}</button>`).join("")}</div><div class="note">${niv().c.join(" · ")}</div></div>
+  <div class="field"><span class="lbl">À développer cette saison</span><div class="chips">${Object.entries(THEME_INFO).filter(([id])=>themeOK(id,S.team.cat)).map(([id,t])=>`<button class="chip" data-act="stfocus" data-v="${id}" aria-pressed="${(S.team.focus||[]).includes(id)}">${esc(t.l)}</button>`).join("")}</div><div class="note">Jusqu'à 3 priorités : elles orientent les séances proposées et le debrief.</div></div>
   <div class="field"><label class="lbl" for="st-mm">Durée d'un match (minutes)</label><input type="number" id="st-mm" min="10" max="120" value="${MM()}"><div class="note">Par défaut ${cat().match} min en ${cat().label}. Adapte selon ton district ou ta compétition.</div></div></div>
   <div class="card"><span class="lbl">Entraînements réguliers</span>${dayChips("stday",S.train.days)}
   <div class="grid2"><div class="field"><label class="lbl" for="st-h">Début</label><input type="time" id="st-h" value="${S.train.h}"></div><div class="field"><label class="lbl" for="st-end">Fin</label><input type="time" id="st-end" value="${S.train.end}"></div></div>
@@ -844,7 +943,7 @@ function shEx(i){
   const se=ui.curSeance;if(!se)return {title:"Exercice",body:""};
   const b=`<div class="row sp"><span class="note">Glisse pour passer d'un exercice à l'autre</span><span class="note tw">${se.D} min · ${se.eff} joueurs</span></div>
   <div class="car full">${se.blocks.map((bl,j)=>{const e=bl.ex;return `<article class="blk"><div class="bh"><div><div class="ph">${j+1}. ${esc(bl.ph)}</div><h3>${esc(e.nom)}</h3></div><span class="mins">${bl.d} min</span></div>
-    ${e.an?animOrLock(e.an):""}
+    ${e.an?animOrLock(e.an):""}${nivCard(e)}
     <div class="bb">
       ${e.org?`<div><span class="lbl">Organisation</span><div>${esc(e.org)}</div>${bl.grp?`<div class="note"><b style="color:var(--ink)">Avec ${se.eff} joueurs :</b> ${esc(bl.grp)}</div>`:""}</div>`:""}
       ${e.pts?`<div><span class="lbl">Points travaillés</span><div class="pts">${e.pts.map(p=>`<div>${esc(p)}</div>`).join("")}</div></div>`:""}
@@ -857,9 +956,9 @@ function shEx(i){
 }
 function shView(){
   const se=ui.curSeance;if(!se)return {title:"Séance",body:""};const th=THEME_INFO[se.theme],date=ui.sp.date;
-  let b=`<div class="card hl"><span class="lbl">${date?cap(fmtLong(date)):"Séance"} · ${esc(tLabel(S))} · ${se.eff} joueurs · ${se.D} min</span><div class="big">${esc(th.l)} : ${esc(se.prec)}</div><div class="pts">${se.points.map(p=>`<div>${esc(p)}</div>`).join("")}</div></div>`;
+  let b=`<div class="card hl"><span class="lbl">${date?cap(fmtLong(date)):"Séance"} · ${esc(tLabel(S))} · ${se.eff} joueurs · ${se.D} min · niveau ${niv().l.toLowerCase()}</span><div class="big">${esc(th.l)} : ${esc(se.prec)}</div><div class="pts">${se.points.map(p=>`<div>${esc(p)}</div>`).join("")}</div></div>`;
   se.blocks.forEach((bl,i)=>{const e=bl.ex;
-    b+=`<article class="blk"><div class="bh"><div><div class="ph">${i+1}. ${esc(bl.ph)}</div><h3>${esc(e.nom)}</h3></div><span class="mins">${bl.d} min</span></div>${e.an?(isPro()?regAnim(e.an):animSVG(e.an,-1)):""}<div class="bb">${e.org?`<div>${esc(e.org)}</div>`:""}${bl.grp?`<div class="note"><b style="color:var(--ink)">${esc(bl.grp)}</b></div>`:""}<ul>${e.cons.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>${e.pts?`<div class="pts">${e.pts.map(p=>`<div>${esc(p)}</div>`).join("")}</div>`:""}</div></article>`});
+    b+=`<article class="blk"><div class="bh"><div><div class="ph">${i+1}. ${esc(bl.ph)}</div><h3>${esc(e.nom)}</h3></div><span class="mins">${bl.d} min</span></div>${e.an?(isPro()?regAnim(e.an):animSVG(e.an,-1)):""}${nivCard(e)}<div class="bb">${e.org?`<div>${esc(e.org)}</div>`:""}${bl.grp?`<div class="note"><b style="color:var(--ink)">${esc(bl.grp)}</b></div>`:""}<ul>${e.cons.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>${e.pts?`<div class="pts">${e.pts.map(p=>`<div>${esc(p)}</div>`).join("")}</div>`:""}</div></article>`});
   b+=`<button class="btn full" data-act="saveSeance" ${date?"":"disabled"}>${date?"Enregistrer pour le "+fmtD(date):"Aucun entraînement à venir"}</button>`;
   return {title:"Séance · "+th.l,body:b};
 }
@@ -940,7 +1039,10 @@ function renderOB(){
   }else if(st===2){
     body=`<div class="obq">Quelles catégories entraînes-tu ?</div><div class="note">Choisis-en une ou plusieurs. Chaque catégorie devient une équipe, et tu passes de l'une à l'autre en haut de l'écran.</div>
     <div class="chips">${Object.keys(CATS).map(k=>`<button class="chip" data-act="obCat" data-v="${k}" aria-pressed="${o.cats.includes(k)}">${CATS[k].label}</button>`).join("")}</div>
-    ${o.cats.length?`<div class="card">${o.cats.map(k=>`<div class="row sp"><b>${CATS[k].label}</b><span class="note">${CATS[k].prat} · ballon ${CATS[k].ballon} · matchs de ${CATS[k].match} min</span></div>`).join("")}</div>`:""}`;
+    ${o.cats.length?`<div class="card">${o.cats.map(k=>`<div class="row sp"><b>${CATS[k].label}</b><span class="note">${CATS[k].prat} · ballon ${CATS[k].ballon} · matchs de ${CATS[k].match} min</span></div>`).join("")}</div>`:""}
+    <div class="obq" style="margin-top:18px">Et le niveau ?</div><div class="note">Les exercices s'adaptent : nombre de touches, taille des espaces, intensité.</div>
+    <div class="chips">${Object.entries(NIV).map(([k,n])=>`<button class="chip" data-act="obNiv" data-v="${k}" aria-pressed="${o.niveau===k}">${n.l}</button>`).join("")}</div>
+    <div class="note">${esc(NIV[o.niveau||"district"].d)} · ${NIV[o.niveau||"district"].c.join(" · ")}</div>`;
   }else if(st===3){
     body=`<div class="obq">Quand vous entraînez-vous ?</div><div class="note">Tu pourras ajouter des créneaux exceptionnels et couper des semaines (vacances, trêve) plus tard.</div>
     <div class="field"><span class="lbl">Jours</span>${dayChips("obDay",o.days)}</div>
@@ -1033,6 +1135,102 @@ async function send(text){
   }
 }
 
+/* =================== Debrief : l'adjoint pose ses questions avant d'analyser =================== */
+const DQ={
+  buts:{q:n=>`Sur quoi avez-vous encaissé ${n>1?`vos ${n} buts`:n===1?"le but":"vos buts"} ?`,ch:[["Sur contre-attaque","contre"],["Sur coups de pied arrêtés","cpa"],["Sur nos pertes à la relance","relance"],["Par les côtés, sur centres","cotes"],["Sur des erreurs individuelles","erreurs"]],
+    kw:[[/contre|transition|repli/i,"contre"],[/corner|coup franc|cpa|arrêt|aérien|de la tête/i,"cpa"],[/relance|sortie de balle|construction|gardien|perte.*(derrière|défense|relance)/i,"relance"],[/c[oô]t[ée]|centre|aile|couloir/i,"cotes"],[/erreur|bourde|cadeau|individuel/i,"erreurs"]]},
+  adv:{q:()=>"Et l'adversaire, il jouait comment ?",ch:[["Pressing très haut","press"],["Bloc bas, il attendait","bloc"],["Jeu long et direct","long"],["Plus rapide, plus physique","phys"]],
+    kw:[[/(ils?|adversaire|eux|en face).{0,25}press|pressing (adverse|très haut|haut)|nous? pressai/i,"press"],[/bloc bas|regroup|attendait|garé le bus|tout le monde derrière/i,"bloc"],[/jeu long|ballons? longs?|direct|balanç/i,"long"],[/physique|rapide|costaud|grands?|puissant|athl/i,"phys"]]},
+  moment:{q:()=>"À quel moment ça a vraiment coincé ?",ch:[["Dès le début","debut"],["En 2e mi-temps","mt2"],["En fin de match","fin"],["Après un but encaissé","apres"]],
+    kw:[[/d[eè]s le début|entame|premières? minutes/i,"debut"],[/2e mi|seconde mi|deuxième mi|après la pause|retour des vestiaires/i,"mt2"],[/fin de match|dernières? minutes|fatigu|cuit|souffle/i,"fin"],[/après (le|leur|un) but|tête basse|lâché/i,"apres"]]},
+  pos:{q:()=>"Et qu'est-ce qui a marché, malgré tout ?",ch:[["Notre pressing","press"],["La conservation","cons"],["L'état d'esprit","esprit"],["Les occasions créées","occ"]],
+    kw:[[/bon pressing|bien press|pressing (était )?bon/i,"press"],[/bien (gardé|conservé)|bonne conservation|possession/i,"cons"],[/esprit|envie|mental|solidaire|accroch|caractère/i,"esprit"],[/occasions|bien attaqué|dangereux|on s'est créé/i,"occ"]]}};
+const DQ_ORDER=["buts","adv","moment","pos"];
+const DLBL={buts:"Buts encaissés",adv:"Adversaire",moment:"Moment difficile",pos:"Ce qui a marché"};
+const dqText=(k,v)=>(DQ[k].ch.find(c=>c[1]===v)||[v])[0];
+const GO_RE=/^(analyse|analyse maintenant|vas-?y|go|c'est tout|rien d'autre|fais l'analyse)\b/i;
+function debFacts(){
+  const f={},asked=[],txt=[];let pend=null;
+  S.chat.forEach(t=>{
+    if(t.role==="assistant"){pend=t.q||null;if(t.q)asked.push(t.q);return}
+    const c=t.content;if(GO_RE.test(c))return;txt.push(c);
+    if(pend){const d=DQ[pend],hit=d.ch.find(x=>x[0].toLowerCase()===c.trim().toLowerCase())||d.kw.find(x=>x[0].test(c));f[pend]=hit?hit[1]:c.trim();pend=null}
+    DQ_ORDER.forEach(k=>{if(f[k])return;const h=DQ[k].kw.find(x=>x[0].test(c));if(h&&!(k==="pos"&&/pas|manqu|aucun/i.test(c)))f[k]=h[1]})});
+  return {f,asked,text:txt.join(". ")}}
+const _cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const D_MAP={buts:{contre:["transition-def","Fermer l'axe à la perte"],cpa:["cpa","Corners défensifs"],relance:["sortie","Relance courte du gardien"],cotes:["bloc","Compacité"],erreurs:["passe","Contrôle orienté"]},
+  adv:{press:["sortie","Relance courte du gardien"],bloc:["largeur","Renverser le jeu"],long:["bloc","Compacité"],phys:["endurance","Jeux réduits à haute intensité"]},
+  moment:{mt2:["endurance","Jeux réduits à haute intensité"],fin:["endurance","Jeux réduits à haute intensité"],apres:["contre-pressing","Règle des 5 secondes"]}};
+const D_WHY={
+  buts:{contre:"Vous prenez des buts en contre : à la perte, l'équipe est trop étirée et personne ne ferme l'axe.",cpa:"Les coups de pied arrêtés coûtent cher : marquage, placement et premier ballon à revoir.",relance:"Les pertes à la relance se paient cash : le porteur est souvent isolé, avec trop peu de solutions courtes.",cotes:"L'adversaire trouve trop facilement ses centres : le bloc coulisse mal et le côté opposé ne ferme pas.",erreurs:"Des erreurs individuelles décisives : souvent de la précipitation, un manque de prise d'info avant de recevoir."},
+  adv:{press:"Face à un pressing haut, il faut des appuis et du mouvement autour du porteur pour sortir proprement.",bloc:"Contre un bloc bas, l'équipe manque de largeur et d'appels pour étirer la défense.",long:"Sur le jeu long, les seconds ballons et la couverture derrière la défense font la différence.",phys:"Face à plus rapide et plus physique, il faut jouer plus vite et monter l'intensité à l'entraînement."},
+  moment:{debut:"L'entame est ratée : l'équipe met du temps à entrer dans le match, l'échauffement et les consignes de départ comptent.",mt2:"La baisse arrive en 2e mi-temps : c'est autant de la condition physique que de la lucidité.",fin:"Les fins de match coûtent des points : condition physique et gestion du score.",apres:"L'équipe lâche après un but encaissé : la réaction collective se travaille aussi."}};
+function debPlan(f,text){
+  const out=[],add=x=>{if(x&&THEME_INFO[x[0]]&&themeOK(x[0],S.team.cat)&&!out.some(o=>o[0]===x[0]))out.push(x)};
+  if(f.buts==="relance"&&f.adv==="press")add(["conservation","Conserver sous pression"]);
+  add(D_MAP.buts[f.buts]);add(D_MAP.adv[f.adv]);
+  KW.forEach(k=>{if(k[0].test(text))add([k[1],k[2]])});
+  add(D_MAP.moment[f.moment]);
+  (S.team.focus||[]).forEach(id=>add([id,Object.keys(THEME_INFO[id]?.p||{})[0]]));
+  if(!out.length)add(CATS[S.team.cat].age<11?["conduite","Élimination en 1 contre 1"]:["conservation","Conserver sous pression"]);
+  if(!out.length)add(["conduite","Conduite en vitesse"]);
+  return out.map(([t,p])=>[t,THEME_INFO[t].p[p]?p:Object.keys(THEME_INFO[t].p)[0]])}
+function localTurn(){
+  const {f,asked,text}=debFacts(),lp=lastPlayed(),last=(S.chat.filter(t=>t.role==="user").pop()||{}).content||"";
+  const conceded=lp?+lp.score[1]:null,force=GO_RE.test(last.trim())||asked.length>=3;
+  const need=DQ_ORDER.filter(k=>!f[k]&&!asked.includes(k)&&!(k==="buts"&&conceded===0));
+  if(!force&&need.length){
+    const k=need[0];let pre="";
+    if(!asked.length){const short=text.length<60;
+      pre=(lp?`${tLabel(S)} ${lp.score[0]}-${lp.score[1]} ${lp.adv}. `:"")+(short?`Tu me dis « ${text.trim()} ». Avant de te répondre, je veux bien comprendre le match.`:"Merci, c'est clair. Une précision avant mon analyse.")+"\n\n"}
+    else pre=["D'accord. ","Je note. ","Ok, ça m'aide. "][asked.length%3];
+    const ch=DQ[k].ch.map(c=>c[0]);
+    return {text:pre+"**"+DQ[k].q(conceded)+"**",q:k,ch:[...ch,"Analyse maintenant"]}}
+  // Analyse
+  const pl=debPlan(f,text),[t1,p1]=pl[0],T1=THEME_INFO[t1];
+  const comp=[];if(lp)comp.push(`Score : ${tLabel(S)} ${lp.score[0]}-${lp.score[1]} ${lp.adv}`);
+  DQ_ORDER.filter(k=>k!=="pos"&&f[k]).forEach(k=>comp.push(`${DLBL[k]} : ${dqText(k,f[k]).toLowerCase()}`));
+  const parts=text.split(/[.;!?\n]|,? mais |,/i).map(s=>s.trim()).filter(s=>s.length>3);
+  const good=parts.filter(p=>/bien|bon(ne)?|réussi|solide|fort|efficace|propre|dominé|agressi|envie/i.test(p)&&!/pas|manqu|trop|subi|perd|mal|aucun/i.test(p));
+  const pos=[];if(f.pos)pos.push(DQ.pos.ch.find(c=>c[1]===f.pos)?{press:"Le pressing : l'équipe a su aller chercher haut, c'est une base à garder.",cons:"La conservation : vous avez su garder le ballon, il faut maintenant l'utiliser pour avancer.",esprit:"L'état d'esprit : le groupe ne s'est pas caché, valorise-le dès le prochain entraînement.",occ:"Les occasions : l'équipe sait se projeter, il reste à être plus efficace."}[f.pos]:_cap(f.pos));
+  good.filter(p=>!(f.pos&&DQ.pos.kw.some(k=>k[0].test(p)))).slice(0,2).forEach(p=>pos.push(_cap(p)));
+  const bad=[];["buts","adv","moment"].forEach(k=>{const w=D_WHY[k][f[k]];if(w)bad.push(w)});
+  if(!bad.length)parts.filter(p=>!good.includes(p)&&KW.some(k=>k[0].test(p))).slice(0,2).forEach(p=>bad.push(_cap(p)+"."));
+  const n=NIV[S.team.niveau]||NIV.district;
+  let o=`**Ce que j'ai compris**\n${(comp.length?comp:["Peu d'éléments : l'analyse reste générale"]).map(x=>"- "+x).join("\n")}\n\n**Ce qui a marché**\n${(pos.length?pos.slice(0,3):["Tu ne m'as rien signalé de positif : note au moins un comportement à valoriser devant le groupe."]).map(x=>"- "+x).join("\n")}\n\n**Ce qui a coincé**\n${(bad.length?bad.slice(0,3):["Rien de précis : reviens vers moi après avoir revu une action clé."]).map(x=>"- "+x).join("\n")}\n\n**Priorité 1 : ${T1.l}**\n${p1}. ${T1.p[p1].slice(0,2).join(". ")}.`;
+  if(pl[1]){const [t2,p2]=pl[1];o+=`\n\n**Priorité 2 : ${THEME_INFO[t2].l}**\n${p2}, en fin de séance ou la semaine suivante.`}
+  o+=`\n\n**Séance proposée**\n${T1.l} · ${p1}, adaptée au niveau ${n.l.toLowerCase()} (${n.c[0].toLowerCase()}).${MATCH_RULE[t1]?` Match à thème : ${MATCH_RULE[t1].charAt(0).toLowerCase()+MATCH_RULE[t1].slice(1)}.`:""}`;
+  return {text:o,plan:{axe:T1.axe,theme:t1,prec:p1}}}
+function rules(){
+  const ids=Object.entries(THEME_INFO).filter(([id])=>themeOK(id,S.team.cat)).map(([id,t])=>`${id} (${t.l}; précisions : ${Object.keys(t.p).join(" | ")})`).join("\n");
+  const n=NIV[S.team.niveau]||NIV.district,fo=(S.team.focus||[]).map(id=>THEME_INFO[id]?.l).filter(Boolean);
+  return `Tu es l'adjoint d'un éducateur de football, catégorie ${cat().label} (${cat().prat}), niveau ${n.l} (${n.c.join(", ")}).${fo.length?` Priorités de la saison fixées par le coach : ${fo.join(", ")}.`:""} Il débriefe son dernier match avec toi.
+Ton but est de vraiment comprendre le match avant de conclure. Réponds en français, ton direct et bienveillant, phrases courtes.
+Tant que tu n'as pas compris comment l'équipe a encaissé ses buts, comment jouait l'adversaire, à quel moment ça a coincé et ce qui a marché, pose UNE seule question précise par message (reformule d'abord en une phrase ce que tu as compris), sans conclure. Termine alors par une dernière ligne seule au format exact : CHOIX ["réponse 1","réponse 2","réponse 3","réponse 4"] avec 3 à 5 réponses courtes probables. Ne pose jamais plus de 3 questions au total.
+Quand tu as assez d'éléments, ou si le coach écrit "Analyse maintenant", donne ta synthèse en 220 mots maximum avec ces parties en gras : **Ce que j'ai compris** (2-3 puces "- "), **Ce qui a marché** (1-3 puces), **Ce qui a coincé** (2-3 puces qui expliquent la cause, pas seulement le symptôme), **Priorité 1 : <thème>**, **Priorité 2 : <thème>**, **Séance proposée** (le thème, pourquoi, 2 idées d'exercices adaptées à l'âge et au niveau). Dans ce cas seulement, termine par une dernière ligne seule au format exact : SEANCE {"theme":"<id>","prec":"<précision>"} en choisissant parmi :
+${ids}
+Seules données chiffrées disponibles (score, buteurs, passeurs, temps de jeu) : ${statsSummary(lastPlayed())}`;
+}
+const stripTail=s=>s.replace(/SEANCE\s*\{[\s\S]*$/,"").replace(/CHOIX\s*\[[\s\S]*$/,"").trim();
+async function send(text){
+  text=(text||"").trim();if(!text||ui.chatBusy)return;
+  S.chat.push({role:"user",content:text});ui.chatBusy=true;save();render();
+  const finish=(t,plan,ch,q)=>{const m={role:"assistant",content:t,show:t,plan};if(ch&&ch.length)m.ch=ch;if(q)m.q=q;S.chat.push(m);ui.chatBusy=false;save();render();const c=document.getElementById("chat");if(c)c.lastElementChild?.scrollIntoView({block:"nearest"})};
+  const local=()=>{const r=localTurn();return r};
+  if(!ui.sample){setTimeout(()=>{const r=local();finish(r.text,r.plan||null,r.ch,r.q)},650);return}
+  try{
+    const turns=[{role:"user",content:rules()},{role:"assistant",content:"Compris. Raconte-moi le match."},...S.chat.slice(-12).map(t=>({role:t.role,content:t.content}))];
+    const {text:ans}=await ui.sample(turns,{cache:false,onText:({text})=>{const el=document.getElementById("live");if(el)el.innerHTML=md(stripTail(text))}});
+    let plan=null,ch=null;const mm=ans.match(/SEANCE\s*(\{[\s\S]*?\})/),cm=ans.match(/CHOIX\s*(\[[\s\S]*?\])/);
+    if(mm){try{const j=JSON.parse(mm[1]);if(THEME_INFO[j.theme]){plan={axe:THEME_INFO[j.theme].axe,theme:j.theme,prec:THEME_INFO[j.theme].p[j.prec]?j.prec:Object.keys(THEME_INFO[j.theme].p)[0]}}}catch(e){}}
+    if(cm&&!plan){try{const a=JSON.parse(cm[1]);if(Array.isArray(a))ch=a.filter(x=>typeof x==="string").slice(0,5).concat("Analyse maintenant")}catch(e){}}
+    finish(stripTail(ans),plan,ch);
+  }catch(e){
+    if(e&&["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(e.code))ui.sample=null;
+    const r=local();finish((e&&e.code==="rate_limited"?"Trop de demandes pour le moment, je passe sur l'analyse intégrée.\n\n":"")+r.text,r.plan||null,r.ch,r.q);
+  }
+}
+
 /* =================== Imports par copier-coller =================== */
 function parseTable(txt){
   const rows=[];
@@ -1068,11 +1266,14 @@ const A={
   /* démarrage */
   obNext:()=>{const o=ui.ob;if(o.step===2&&!o.cats.length){toast("Choisis au moins une catégorie");return}if(o.step===3&&!o.days.length){toast("Choisis au moins un jour, tu pourras le changer");return}o.step++;renderOB();document.querySelector(".ob .obb")?.scrollTo(0,0)},
   obBack:()=>{ui.ob.step=Math.max(0,ui.ob.step-1);renderOB()},
+  obNiv:t=>{ui.ob.niveau=t.dataset.v;renderOB()},
+  stniv:t=>{readSettings();S.team.niveau=t.dataset.v;save();render(true)},
+  stfocus:t=>{readSettings();const v=t.dataset.v,f=S.team.focus||[];S.team.focus=f.includes(v)?f.filter(x=>x!==v):f.length>=3?(toast("3 priorités maximum"),f):[...f,v];save();resetSp();render(true)},
   obCat:t=>{const o=ui.ob,v=t.dataset.v;o.cats=o.cats.includes(v)?o.cats.filter(x=>x!==v):[...o.cats,v].sort((a,b)=>CATS[a].age-CATS[b].age);renderOB()},
   obDay:t=>{const o=ui.ob,v=+t.dataset.v;o.days=o.days.includes(v)?o.days.filter(x=>x!==v):[...o.days,v];renderOB()},
   obFinish:t=>{const o=ui.ob;DB.acc={coach:o.coach.trim(),club:o.club.trim(),district:o.district.trim(),plan:"free",trialEnd:null};
     const season={start:o.start||defSeason().start,end:o.end||defSeason().end};
-    DB.teams=o.cats.map(c=>newTeam(c,CATS[c].label,{club:DB.acc.club,coach:DB.acc.coach,days:o.days,h:o.h,end:minsOf(o.end2)>minsOf(o.h)?o.end2:addMin(o.h,90),lieu:o.lieu.trim(),season}));
+    DB.teams=o.cats.map(c=>newTeam(c,CATS[c].label,{club:DB.acc.club,coach:DB.acc.coach,days:o.days,h:o.h,end:minsOf(o.end2)>minsOf(o.h)?o.end2:addMin(o.h,90),lieu:o.lieu.trim(),season,niveau:o.niveau}));
     if(t.dataset.v==="trial"){DB.acc.plan="trial";DB.acc.trialEnd=dkey(addD(TODAY,14))}
     ui.ob=null;useTeam(DB.teams[0].id);resetSp();ui.tab="home";save();render();toast(t.dataset.v==="trial"?"Essai Pro activé pour 14 jours":"C'est parti !")},
   /* équipes et offres */
