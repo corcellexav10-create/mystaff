@@ -1436,18 +1436,18 @@ function shNewTeam(){
   <button class="btn" data-act="createTeam">Créer l'équipe</button></div>`};
 }
 const fmtE=n=>{const r=Math.round(n*100)/100;return r.toLocaleString("fr-FR",{minimumFractionDigits:Number.isInteger(r)?0:2,maximumFractionDigits:2})+" €"};
-const PRICE={pro:{saison:39,mois:4.99},club:{saison:25,mois:2.99,min:4}};
+const PRICE={pro:{saison:39,mois:4.95},club:{saison:25,mois:2.99,min:4}};
 const bill=()=>ui.bill||"saison";
 function planPrice(id){const b=bill(),n=ui.clubN||Math.max(PRICE.club.min,DB.teams.length,8);
   if(id==="free")return ["0 €","pour toujours"];
   if(id==="max")return b==="saison"?[fmtE(89),"la saison, de septembre à juin · soit 8,90 € par mois"]:[fmtE(9.9),"par mois, sans engagement"];
-  if(id==="pro")return b==="saison"?[fmtE(39),"la saison, de septembre à juin · soit 3,90 € par mois"]:[fmtE(4.99),"par mois, sans engagement"];
+  if(id==="pro")return b==="saison"?[fmtE(39),"la saison, de septembre à juin · soit 3,90 € par mois"]:[fmtE(4.95),"par mois, sans engagement"];
   const u=PRICE.club[b];return [fmtE(u*n),b==="saison"?`la saison pour ${n} équipes · ${fmtE(u)} par équipe`:`par mois pour ${n} équipes · ${fmtE(u)} par équipe`]}
 const PLANS=[
   {id:"free",n:"Argent",who:"Gratuit",t:["1 équipe","Effectif, présences et lien parents","Calendrier, convocations, message aux parents","1 séance par semaine, schémas fixes","2 debriefs de match par mois"],no:["Exercices animés, plans individuels","Compo libre, stats, classement"]},
   {id:"pro",n:"Or",who:"Pour l'éducateur",rec:1,t:["Tout Argent","Exercices animés étape par étape, séances illimitées","Debriefs illimités et plans individuels par joueur","Compo libre, stats et temps de jeu","Classement et import district","Jusqu'à 3 équipes (ex. U13 et U15)"]},
   {id:"max",n:"Diamant",who:"Or + l'assistant IA",t:["Tout Or","Équipes illimitées","Debrief avec l'assistant IA : il pose ses questions, analyse le match et propose la séance","Messages aux parents reformulés par l'IA","Carte coach Diamant"]},];
-function clubSim(){const b=bill(),n=ui.clubN||Math.max(PRICE.club.min,DB.teams.length,8),tot=PRICE.club[b]*n,solo=(b==="saison"?39:4.99)*n;
+function clubSim(){const b=bill(),n=ui.clubN||Math.max(PRICE.club.min,DB.teams.length,8),tot=PRICE.club[b]*n,solo=(b==="saison"?39:4.95)*n;
   return `<div class="sim"><div class="row sp"><span>Nombre d'équipes</span><div class="stepper"><button data-act="clubN" data-v="-1" aria-label="Une équipe de moins">−</button><output>${n}</output><button data-act="clubN" data-v="1" aria-label="Une équipe de plus">+</button></div></div>
   <div class="note">Si chaque éducateur prenait Pro de son côté : ${fmtE(solo)}. Avec Club : ${fmtE(tot)}, soit <b style="color:var(--ink)">${fmtE(solo-tot)} d'économie</b>${b==="saison"?" sur la saison":" par mois"}. À partir de ${PRICE.club.min} équipes.</div></div>`}
 function plansHTML(cta){const pl=plan(),b=bill();
