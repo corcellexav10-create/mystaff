@@ -501,6 +501,7 @@ input,select,textarea{box-shadow:0 2px 4px rgba(0,0,0,.35) inset}
 .tnums{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .tnums label{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:var(--muted);text-align:center}
 .tnums input{text-align:center;padding:7px 2px;min-width:0;width:100%}
+.pfoot{color:var(--acc2);white-space:nowrap;font-size:10.5px;margin-top:-2px}
 </style>
 
 <div class="app" id="app">
@@ -775,6 +776,9 @@ const isPast=k=>parseK(k)<TODAY;
 const lastPlayed=()=>S.matches.filter(m=>m.score&&isPast(m.date)).sort((a,b)=>b.date.localeCompare(a.date))[0];
 function presCount(key){const p=S.pres[key]||{};let P_=0,A=0;S.players.forEach(pl=>{if(p[pl.id]==="P")P_++;else if(p[pl.id]==="A")A++});return {P:P_,A,N:S.players.length-P_-A}}
 function selList(m){return S.players.filter(p=>m.sel[p.id])}
+
+const PIED={D:{l:"Droitier",s:"Pied droit"},G:{l:"Gaucher",s:"Pied gauche"},A:{l:"Ambidextre",s:"Les deux pieds"}};
+function footChips(act,cur,id){return `<div class="chips">${Object.entries({D:"Droit",G:"Gauche",A:"Ambidextre"}).map(([k,l])=>`<button class="chip" data-act="${act}" data-v="${k}"${id?` data-id="${id}"`:""} aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`}
 /* =================== Profil joueur et plan individuel =================== */
 const ROLES={GB:["Gardien"],DEF:["Défenseur central","Latéral droit","Latéral gauche"],MIL:["Milieu défensif","Milieu relayeur","Meneur de jeu","Milieu excentré"],ATT:["Ailier","Avant-centre","Second attaquant"]};
 const ROLE_NEED={"Gardien":"dernier rempart et premier relanceur : réflexes, placement, jeu au pied",
@@ -840,6 +844,7 @@ function planText(p){
 function profileCard(p){
   const roles=ROLES[p.poste]||[];
   return `<div class="card"><span class="lbl">Profil</span>
+  <div class="field"><span class="lbl">Pied fort</span>${footChips("pfoot",p.pied,p.id)}</div>
   <div class="field"><span class="lbl">Rôle précis</span><div class="chips">${roles.map(r=>`<button class="chip" data-act="prole" data-id="${p.id}" data-v="${esc(r)}" aria-pressed="${p.role===r}">${esc(r)}</button>`).join("")}</div>${p.role&&ROLE_NEED[p.role]?`<div class="note">${esc(_cap(ROLE_NEED[p.role]))}.</div>`:""}</div>
   <div class="field"><span class="lbl">Ses qualités</span><div class="chips">${QUALS.filter(q=>p.poste==="GB"||!["Arrêts réflexes","Jeu au pied"].includes(q)).map(q=>`<button class="chip" data-act="pqual" data-id="${p.id}" data-v="${esc(q)}" aria-pressed="${(p.qual||[]).includes(q)}">${esc(q)}</button>`).join("")}</div></div>
   <div class="field"><span class="lbl">À faire progresser (3 maximum)</span><div class="chips">${Object.entries(OBJ).filter(([id])=>p.poste==="GB"||id!=="relance").map(([id,o])=>`<button class="chip" data-act="pobj" data-id="${p.id}" data-v="${id}" aria-pressed="${(p.obj||[]).includes(id)}">${esc(o.l)}</button>`).join("")}</div></div></div>`}
@@ -1288,6 +1293,7 @@ function vEff(){
   const addForm=`<div class="card"><span class="lbl">Ajouter un joueur</span>
       <div class="field"><label class="lbl" for="np-nom">Prénom</label><input type="text" id="np-nom" placeholder="Prénom" autocomplete="off"></div>
       <div class="field"><span class="lbl">Poste</span><div class="chips">${Object.keys(POSTES).map(k=>`<button class="chip" data-act="npPoste" data-v="${k}" aria-pressed="${(ui.npPoste||"MIL")===k}">${POSTES[k].slice(0,-1)}</button>`).join("")}</div></div>
+      <div class="field"><span class="lbl">Pied fort</span>${footChips("npPied",ui.npPied)}</div>
       <div class="row"><button class="btn" data-act="addPlayer">Ajouter</button>${S.players.length?`<button class="btn sec" data-act="toggleAdd">Fermer</button>`:""}</div></div>
     <div class="card"><span class="lbl">Ou colle toute ta liste</span><div class="note">Un prénom par ligne. Ajoute GB, DEF, MIL ou ATT après le prénom pour le poste (milieu par défaut).</div>
       <textarea id="bulk" rows="5" placeholder="Lucas GB&#10;Hugo DEF&#10;Adam MIL&#10;Rayan ATT"></textarea><button class="btn sec" data-act="bulkAdd">Ajouter la liste</button></div>`;
@@ -1436,7 +1442,7 @@ function buildMsg(m){
 function shPlayer(id){
   const p=P(id);if(!p)return {title:"",body:""};const r=presRate(id);
   const rows=S.matches.filter(m=>m.stats?.[id]).map(m=>{const s=m.stats[id];return `<tr><td>${fmtD(m.date)} <span class="note">${esc(m.adv)}</span></td><td class="tw">${s.min||0}'</td><td class="tw">${s.buts||0}</td><td class="tw">${s.pd||0}</td><td class="tw">${s.note?"★"+s.note:"–"}</td></tr>`}).join("");
-  return {title:p.nom,body:`<div class="card hl"><div class="row"><span class="num" style="width:48px;height:48px;font-size:20px">${esc(p.nom[0])}</span><div class="grow"><div class="big">${esc(p.nom)}</div><div class="sub">${p.role?esc(p.role):POSTES[p.poste].slice(0,-1)}${(p.qual||[]).length?` · ${esc(p.qual.slice(0,2).join(", ").toLowerCase())}`:""}</div></div><div style="text-align:right"><div class="big tw">${r?r.pct+" %":"–"}</div><div class="note">${r?`présence (${r.p}/${r.t})`:"présence"}</div></div></div>
+  return {title:p.nom,body:`<div class="card hl"><div class="row"><span class="num" style="width:48px;height:48px;font-size:20px">${esc(p.nom[0])}</span><div class="grow"><div class="big">${esc(p.nom)}</div><div class="sub">${p.role?esc(p.role):POSTES[p.poste].slice(0,-1)}${p.pied?" · "+PIED[p.pied].l.toLowerCase():""}${(p.qual||[]).length?` · ${esc(p.qual.slice(0,2).join(", ").toLowerCase())}`:""}</div></div><div style="text-align:right"><div class="big tw">${r?r.pct+" %":"–"}</div><div class="note">${r?`présence (${r.p}/${r.t})`:"présence"}</div></div></div>
   <div class="field"><label class="lbl" for="pp-nom">Prénom</label><input type="text" id="pp-nom" value="${esc(p.nom)}"></div>
   <div class="field"><label class="lbl" for="pp-poste">Poste</label><select id="pp-poste">${Object.keys(POSTES).map(k=>`<option value="${k}" ${p.poste===k?"selected":""}>${POSTES[k].slice(0,-1)}</option>`).join("")}</select></div>
   <div class="note">Le numéro se choisit match par match, dans la compo.</div>
@@ -2020,8 +2026,10 @@ const A={
   effM:t=>{ui.effM=t.dataset.v;ui.pick=null;ui.numFor=null;render(true)},
   effConv:()=>{if(ui.effM)openSheet({t:"match",id:ui.effM,sub:"conv"})},
   toggleAdd:()=>{ui.addP=!ui.addP;ui.npPoste="MIL";render(true)},
+  npPied:t=>{const n=val("np-nom");ui.npPied=ui.npPied===t.dataset.v?null:t.dataset.v;render(true);const el=document.getElementById("np-nom");if(el)el.value=n},
+  pfoot:t=>{const p=P(t.dataset.id);p.pied=p.pied===t.dataset.v?null:t.dataset.v;save();render(true)},
   npPoste:t=>{const n=val("np-nom");ui.npPoste=t.dataset.v;render(true);const el=document.getElementById("np-nom");if(el)el.value=n},
-  addPlayer:()=>{const n=val("np-nom").trim();if(!n){toast("Indique le prénom");return}S.players.push({id:uid(),nom:n,poste:ui.npPoste||"MIL"});ui.addP=true;save();render(true);toast(n+" ajouté");document.getElementById("np-nom")?.focus()},
+  addPlayer:()=>{const n=val("np-nom").trim();if(!n){toast("Indique le prénom");return}S.players.push({id:uid(),nom:n,poste:ui.npPoste||"MIL",pied:ui.npPied||null});ui.addP=true;save();render(true);toast(n+" ajouté");document.getElementById("np-nom")?.focus()},
   bulkAdd:()=>{const L=val("bulk").split(/\r?\n|;/).map(s=>s.trim()).filter(Boolean);if(!L.length){toast("Colle au moins un prénom");return}
     L.forEach(l=>{const m=l.match(/^(.*?)[\s,]+(GB|G|DEF|D|MIL|M|ATT|A)$/i);let nom=l,po="MIL";if(m){nom=m[1].trim();po={G:"GB",GB:"GB",D:"DEF",DEF:"DEF",M:"MIL",MIL:"MIL",A:"ATT",ATT:"ATT"}[m[2].toUpperCase()]}nom=nom.replace(/^\d+[.)\s-]*/,"").trim();if(nom)S.players.push({id:uid(),nom,poste:po})});
     ui.addP=false;save();render(true);toast(`${L.length} joueur${L.length>1?"s":""} ajouté${L.length>1?"s":""}`)},
@@ -2266,7 +2274,7 @@ function pCards(){
       const st=seasonOf(p.id),r=presRate(p.id),rt=pRate(p,st,r),tier=rt>=75?"gold":rt>=65?"silv":"brz";
       return `<button class="pc ${tier}" data-act="openPlayer" data-id="${p.id}" aria-label="${esc(p.nom)}, note ${rt}">
         <span class="pr tw">${rt}</span><span class="pp">${p.poste}</span>${st.nt!=null?`<span class="pnt tw" title="Note moyenne du coach">★ ${String(st.nt).replace(".",",")}</span>`:""}
-        <span class="pav">${esc(p.nom[0])}</span><b>${esc(p.nom)}</b>${p.role?`<small class="prl">${esc(p.role)}</small>`:""}
+        <span class="pav">${esc(p.nom[0])}</span><b>${esc(p.nom)}</b>${p.role?`<small class="prl">${esc(p.role)}</small>`:""}${p.pied?`<small class="pfoot">${PIED[p.pied].s}</small>`:""}
         <span class="pst tw"><span><i>MJ</i>${st.mj}</span><span><i>B</i>${st.b}</span><span><i>PD</i>${st.pd}</span></span>
         <span class="pbar"><i style="width:${r?r.pct:0}%;background:${r&&r.pct<75?"var(--warn)":"var(--good)"}"></i></span><small class="tw">Présence ${r?r.pct+" %":"–"}</small></button>`}).join("")}</div></div>`});
   return h+`<div class="note">La note de chaque carte vient de sa présence, de son temps de jeu, de ses buts, de ses passes décisives et de ses qualités.</div>`;
@@ -2304,7 +2312,7 @@ function demoDB(){
     ["Bilal","MIL","Milieu excentré",["Vitesse"],["info"],17,.78],["Xavier","MIL","Milieu défensif",["Placement","Récupération"],[],18,.7],
     ["Rayan","ATT","Avant-centre",["Frappe","Vitesse"],["tete"],9,.94],["Enzo","ATT","Ailier",["Dribble","Vitesse"],["piedfaible"],11,.9],
     ["Malik","ATT","Ailier",["Vitesse","Endurance"],["mental"],7,.86],["Kylian","ATT","Second attaquant",["Frappe","Dribble"],[],12,.75]];
-  const ps=PL.map(([nom,poste,role,qual,obj],i)=>({id:"d"+i,nom,poste,role,qual,obj:obj.filter(o=>OBJ[o]),planStart:obj.length?dkey(addD(TODAY,-7*(1+i%3))):null}));
+  const FT={Ilyes:"G",Enzo:"G",Ayoub:"G",Noah:"G",Adam:"A",Kylian:"A"},ps=PL.map(([nom,poste,role,qual,obj],i)=>({id:"d"+i,nom,poste,role,qual,pied:FT[nom]||"D",obj:obj.filter(o=>OBJ[o]),planStart:obj.length?dkey(addD(TODAY,-7*(1+i%3))):null}));
   T.players=ps;S=T;
   const by=n=>ps.find(p=>p.nom===n),NUM={},ASS={};PL.forEach(([n,,,,,num,a])=>{NUM[by(n).id]=num;ASS[by(n).id]=a});
   // entraînements passés
@@ -2380,12 +2388,12 @@ function demoDB(){
       {role:"user",content:"Sous pression : le porteur n'avait pas de solution à côté de lui."},
       {role:"assistant",content:"x",show:`**Ce que j'ai compris**\n- Vous dominez la première période grâce au pressing.\n- En fin de match, le porteur se retrouve seul au milieu et perd le ballon.\n**Ce qui a marché**\n- La récupération haute et les projections rapides vers Rayan.\n**Ce qui a coincé**\n- Pas de soutien à gauche et à droite du porteur : les milieux restent alignés.\n- La fatigue fait baisser les courses de soutien après 60 minutes.\n**Priorité 1 : conservation sous pression**\n**Priorité 2 : endurance des milieux**\n**Séance proposée**\nConservation : un rondo à 2 zones puis un jeu à 4 buts, pour toujours offrir deux solutions au porteur.`,plan:prec?{axe:THEME_INFO[th].axe,theme:th,prec}:null}];
     T.chat[3].content=T.chat[3].show}
-  return {acc:{coach:"Xav",club:"FC MyStaff",district:"District de l'Ouest",plan:"max",trialEnd:null,photo:DEMO_PHOTO,demo:5},teams:[T],cur:T.id};
+  return {acc:{coach:"Xav",club:"FC MyStaff",district:"District de l'Ouest",plan:"max",trialEnd:null,photo:DEMO_PHOTO,demo:6},teams:[T],cur:T.id};
 }
 A.demoReset=()=>{try{localStorage.removeItem(KEY)}catch(e){}DB={acc:{coach:"",club:"",district:"",plan:"free",trialEnd:null},teams:[],cur:null};S=null;ui.sheet=null;save();
   ui.ob={step:0,coach:"",club:"",district:"",cats:[],niveau:"district",days:[2,4],h:"18:30",end2:"20:00",lieu:"",start:defSeason().start,end:defSeason().end};render()};
 (function(){let q=false,had=false;try{q=/[?&]demo\b/.test(location.search)}catch(e){}try{had=!!localStorage.getItem(KEY)}catch(e){}
-  if(!q&&had&&DB.acc&&DB.acc.demo&&DB.acc.demo!==5)q=true;
+  if(!q&&had&&DB.acc&&DB.acc.demo&&DB.acc.demo!==6)q=true;
   if(q||!had){DB=demoDB();save();ui.ob=null;useTeam(DB.cur);resetSp();ui.tab="home";ui.sheet=null;ui.effM=null;render();if(q){try{history.replaceState(null,"",location.pathname)}catch(e){}}}})();
 
 /* =================== Mon compte : profil, photo, abonnement, confidentialité =================== */
