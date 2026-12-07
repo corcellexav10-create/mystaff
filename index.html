@@ -602,7 +602,7 @@ const FEAT={
   anim:["Exercices animés","Chaque exercice en schéma animé : déplacements, passes, rotations. Le plus simple pour expliquer un atelier."],
   compo:["Compo libre","N'importe quel dispositif, et les joueurs placés au doigt sur le terrain."],
   stats:["Stats et temps de jeu","Minutes, buts et passes décisives, match après match, pour un temps de jeu équitable."],
-  debrief:["Debriefs illimités","L'offre Argent donne 2 debriefs par mois. Avec Or, débriefe chaque match : l'assistant pose ses questions, analyse et propose la séance."],
+  debrief:["Debrief de match","Le debrief n'est pas dans l'offre Argent. Avec Or, débriefe chaque match et repars avec ce qu'il faut travailler. Avec Diamant, l'assistant IA pose ses questions et propose la séance."],
   table:["Classement et import district","Le classement de ta poule et tes matchs de championnat et de coupe, au même endroit."],
   teams:["Plusieurs équipes","Jusqu'à 3 équipes avec Or, sans limite avec Diamant."],
   seances:["Séances illimitées","L'offre Argent enregistre une séance par semaine. Or n'a pas de limite."]
@@ -610,7 +610,9 @@ const FEAT={
 const LOCK='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const proTag=`<span class="lockb">${LOCK} Or</span>`;
 function gate(f){if(isPro())return true;openSheet({t:"plans",f,back:ui.sheet});return false}
-function lockedCard(f){return `<div class="card hl"><div class="row sp"><span class="lbl">Offre Or</span>${proTag}</div><div class="big">${FEAT[f][0]}</div><div class="note">${FEAT[f][1]}</div>
+const isMax=()=>plan()==="max"||plan()==="club";
+function lockedCard(f){if(f==="plans")return `<div class="card hl idc diam" style="padding:14px"><div class="row sp"><span class="lbl">Offre Diamant</span><span class="lockb">${LOCK} Diamant</span></div><div class="big">${FEAT[f][0]}</div><div class="note">${FEAT[f][1]}</div><button class="btn" data-act="plans">Voir l'offre Diamant</button></div>`;
+  return `<div class="card hl"><div class="row sp"><span class="lbl">Offre Or</span>${proTag}</div><div class="big">${FEAT[f][0]}</div><div class="note">${FEAT[f][1]}</div>
   <button class="btn" data-act="trial">Essai gratuit 14 jours, sans condition</button><button class="link" data-act="plans" style="align-self:flex-start">Comparer les offres</button></div>`}
 
 const ui={tab:"home",sheet:null,effSub:"joueurs",calSub:"agenda",addP:false,pick:null,chatBusy:false,ob:null,sp:null};
@@ -724,7 +726,7 @@ function profileCard(p){
   <div class="field"><span class="lbl">À faire progresser (3 maximum)</span><div class="chips">${Object.entries(OBJ).filter(([id])=>p.poste==="GB"||id!=="relance").map(([id,o])=>`<button class="chip" data-act="pobj" data-id="${p.id}" data-v="${id}" aria-pressed="${(p.obj||[]).includes(id)}">${esc(o.l)}</button>`).join("")}</div></div></div>`}
 function planCard(p){
   if(!(p.obj||[]).length)return `<div class="card"><span class="lbl">Plan individuel</span><div class="note">Choisis au moins un objectif ci-dessus : MyStaff prépare un plan de 4 semaines pour ${esc(p.nom)}, à la maison et pendant les entraînements.</div></div>`;
-  if(!isPro())return lockedCard("plans");
+  if(!isMax())return lockedCard("plans");
   const pl=playerPlan(p),cw=planWeek(p),qs=(p.qual||[]).filter(q=>QUAL_USE[q]);
   let h=`<div class="card hl"><div class="row sp"><span class="lbl">Plan individuel · 4 semaines</span><span class="sub">semaine ${cw}/4</span></div>
   <div class="big">${esc(p.nom)}${p.role?` · ${esc(p.role)}`:""}</div>
@@ -736,7 +738,7 @@ function planCard(p){
   <div class="note">Échauffement de 5 min avant chaque séance. ${young()?"Exercices adaptés à l'âge, sans charge.":"Sans matériel de musculation, au poids du corps."}</div></div>`;
   return h}
 function focusCard(){
-  const ps=S.players.filter(p=>(p.obj||[]).length);if(!ps.length||!isPro())return "";
+  const ps=S.players.filter(p=>(p.obj||[]).length);if(!ps.length||!isMax())return "";
   return `<div class="card"><span class="lbl">Focus individuels du jour</span>${ps.slice(0,8).map(p=>`<div class="row sp" style="align-items:flex-start;gap:10px"><b>${esc(p.nom)}</b><span class="note" style="text-align:right">${esc(OBJ[p.obj[0]].c)}</span></div>`).join("")}</div>`}
 
 /* =================== Moteur d'animation =================== */
@@ -1190,8 +1192,7 @@ function vEff(){
 function vDebrief(){
   let h=`<div class="h"><h2>Debrief</h2><span class="sub">${ui.sample?"Assistant Claude":"Analyse intégrée"}</span></div>`;
   const dqm=dkey(TODAY).slice(0,7),dq=DB.acc.dq&&DB.acc.dq.m===dqm?DB.acc.dq.n:0,left=Math.max(0,2-dq),open=S.chat.some(t=>t.role==="user");
-  if(!isPro()&&!left&&!open)return h+lockedCard("debrief");
-  if(!isPro())h+=`<div class="note">Offre Argent : ${open?"debrief en cours":left===1?"1 debrief restant ce mois-ci":"2 debriefs offerts ce mois-ci"}.</div>`;
+  if(!isPro())return h+lockedCard("debrief");
   const lp=lastPlayed();
   if(lp)h+=`<div class="card" style="padding:10px 12px"><div class="row sp"><span class="lbl">Match analysé</span><span class="sub">${fmtD(lp.date)}</span></div><div><b>${esc(tLabel(S))} ${lp.score[0]} - ${lp.score[1]} ${esc(lp.adv)}</b> <span class="note">· ${Object.keys(lp.stats||{}).length?"stats prises en compte":"pas de stats saisies"}</span></div></div>`;
   else h+=`<div class="note">Aucun score saisi pour l'instant : le debrief marche quand même, raconte simplement le match.</div>`;
@@ -1315,7 +1316,7 @@ function buildMsg(m){
 }
 function shPlayer(id){
   const p=P(id);if(!p)return {title:"",body:""};const r=presRate(id);
-  const rows=S.matches.filter(m=>m.stats?.[id]).map(m=>{const s=m.stats[id];return `<tr><td>${fmtD(m.date)} <span class="note">${esc(m.adv)}</span></td><td class="tw">${s.min||0}'</td><td class="tw">${s.buts||0}</td><td class="tw">${s.pd||0}</td><td class="tw">${s.note?s.note+"/5":"–"}</td></tr>`}).join("");
+  const rows=S.matches.filter(m=>m.stats?.[id]).map(m=>{const s=m.stats[id];return `<tr><td>${fmtD(m.date)} <span class="note">${esc(m.adv)}</span></td><td class="tw">${s.min||0}'</td><td class="tw">${s.buts||0}</td><td class="tw">${s.pd||0}</td><td class="tw">${s.note?"★"+s.note:"–"}</td></tr>`}).join("");
   return {title:p.nom,body:`<div class="card hl"><div class="row"><span class="num" style="width:48px;height:48px;font-size:20px">${esc(p.nom[0])}</span><div class="grow"><div class="big">${esc(p.nom)}</div><div class="sub">${p.role?esc(p.role):POSTES[p.poste].slice(0,-1)}${(p.qual||[]).length?` · ${esc(p.qual.slice(0,2).join(", ").toLowerCase())}`:""}</div></div><div style="text-align:right"><div class="big tw">${r?r.pct+" %":"–"}</div><div class="note">${r?`présence (${r.p}/${r.t})`:"présence"}</div></div></div>
   <div class="field"><label class="lbl" for="pp-nom">Prénom</label><input type="text" id="pp-nom" value="${esc(p.nom)}"></div>
   <div class="field"><label class="lbl" for="pp-poste">Poste</label><select id="pp-poste">${Object.keys(POSTES).map(k=>`<option value="${k}" ${p.poste===k?"selected":""}>${POSTES[k].slice(0,-1)}</option>`).join("")}</select></div>
@@ -1437,22 +1438,21 @@ function shNewTeam(){
 }
 const fmtE=n=>{const r=Math.round(n*100)/100;return r.toLocaleString("fr-FR",{minimumFractionDigits:Number.isInteger(r)?0:2,maximumFractionDigits:2})+" €"};
 const PRICE={pro:{saison:39,mois:4.95},club:{saison:25,mois:2.99,min:4}};
-const bill=()=>ui.bill||"saison";
+const bill=()=>"mois";
 function planPrice(id){const b=bill(),n=ui.clubN||Math.max(PRICE.club.min,DB.teams.length,8);
   if(id==="free")return ["0 €","pour toujours"];
-  if(id==="max")return b==="saison"?[fmtE(89),"la saison, de septembre à juin · soit 8,90 € par mois"]:[fmtE(9.9),"par mois, sans engagement"];
-  if(id==="pro")return b==="saison"?[fmtE(39),"la saison, de septembre à juin · soit 3,90 € par mois"]:[fmtE(4.95),"par mois, sans engagement"];
+  if(id==="max")return [fmtE(9.9),"par mois"];
+  if(id==="pro")return [fmtE(4.95),"par mois"];
   const u=PRICE.club[b];return [fmtE(u*n),b==="saison"?`la saison pour ${n} équipes · ${fmtE(u)} par équipe`:`par mois pour ${n} équipes · ${fmtE(u)} par équipe`]}
 const PLANS=[
-  {id:"free",n:"Argent",who:"Gratuit",t:["1 équipe","Effectif, présences et lien parents","Calendrier, convocations, message aux parents","1 séance par semaine, schémas fixes","2 debriefs de match par mois"],no:["Exercices animés, plans individuels","Compo libre, stats, classement"]},
-  {id:"pro",n:"Or",who:"Pour l'éducateur",rec:1,t:["Tout Argent","Exercices animés étape par étape, séances illimitées","Debriefs illimités et plans individuels par joueur","Compo libre, stats et temps de jeu","Classement et import district","Jusqu'à 3 équipes (ex. U13 et U15)"]},
-  {id:"max",n:"Diamant",who:"Or + l'assistant IA",t:["Tout Or","Équipes illimitées","Debrief avec l'assistant IA : il pose ses questions, analyse le match et propose la séance","Messages aux parents reformulés par l'IA","Carte coach Diamant"]},];
+  {id:"free",n:"Argent",who:"Gratuit",t:["1 équipe","Effectif, présences et lien parents","Calendrier, convocations, message aux parents","1 séance par semaine, schémas fixes"],no:["Debrief de match","Exercices animés, compo libre, stats"]},
+  {id:"pro",n:"Or",who:"Pour l'éducateur",rec:1,t:["Tout Argent","Debrief de chaque match","Exercices animés étape par étape, séances illimitées","Compo libre, liens entre joueurs, stats et notes","Classement et import district","Jusqu'à 3 équipes (ex. U13 et U15)"],no:["Plans individuels par joueur"]},
+  {id:"max",n:"Diamant",who:"Or + l'assistant IA",t:["Tout Or","Plans individuels pour chaque joueur","Équipes illimitées","Debrief avec l'assistant IA : il pose ses questions, analyse le match et propose la séance","Messages aux parents reformulés par l'IA","Carte coach Diamant"]},];
 function clubSim(){const b=bill(),n=ui.clubN||Math.max(PRICE.club.min,DB.teams.length,8),tot=PRICE.club[b]*n,solo=(b==="saison"?39:4.95)*n;
   return `<div class="sim"><div class="row sp"><span>Nombre d'équipes</span><div class="stepper"><button data-act="clubN" data-v="-1" aria-label="Une équipe de moins">−</button><output>${n}</output><button data-act="clubN" data-v="1" aria-label="Une équipe de plus">+</button></div></div>
   <div class="note">Si chaque éducateur prenait Pro de son côté : ${fmtE(solo)}. Avec Club : ${fmtE(tot)}, soit <b style="color:var(--ink)">${fmtE(solo-tot)} d'économie</b>${b==="saison"?" sur la saison":" par mois"}. À partir de ${PRICE.club.min} équipes.</div></div>`}
 function plansHTML(cta){const pl=plan(),b=bill();
-  return `<div class="seg" role="group" aria-label="Facturation"><button data-act="bill" data-v="saison" aria-pressed="${b==="saison"}">À la saison</button><button data-act="bill" data-v="mois" aria-pressed="${b==="mois"}">Au mois</button></div>
-  <div class="note">${b==="saison"?"La saison couvre septembre à juin : rien à payer pendant la trêve d'été. Or revient à 3,90 € par mois, Diamant à 8,90 €.":"Au mois, sans engagement : tu arrêtes quand tu veux."}</div>`+
+  return `<div class="note">Au mois, sans engagement : tu arrêtes quand tu veux.</div>`+
   PLANS.map(x=>{const [p,s]=planPrice(x.id);return `<div class="plan ${x.rec?"rec":""} pt-${x.id}"><div class="row sp"><div><b style="font-size:19px">${x.n}</b>${x.who?`<div class="note">${x.who}</div>`:""}</div>${pl===x.id||(pl==="trial"&&x.id==="pro")?`<span class="tag t-priv">${pl==="trial"?"En essai":"Ton offre"}</span>`:x.rec?`<span class="tag t-train">Le plus choisi</span>`:""}</div>
   <div class="price">${p} <small>${s}</small></div>${x.id==="club"?clubSim():""}<ul class="ticks">${x.t.map(t=>`<li>${t}</li>`).join("")}${(x.no||[]).map(t=>`<li class="no">${t}</li>`).join("")}</ul>
   ${cta?cta(x):""}</div>`}).join("")+`<div class="plan pt-club"><div class="row sp"><div><b style="font-size:19px">Club</b><div class="note">Écoles de foot, plusieurs équipes</div></div></div><div class="price">Sur devis</div><div class="note">Toutes les équipes du club, un tarif adapté au nombre d'éducateurs, une facture au nom du club.</div></div>`}
