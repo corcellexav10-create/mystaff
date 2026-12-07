@@ -461,6 +461,46 @@ input,select,textarea{box-shadow:0 2px 4px rgba(0,0,0,.35) inset}
 .card.accp{background:linear-gradient(135deg,#21184A,#121216)!important}
 .card.asub.silv{background:linear-gradient(135deg,#2C2D33,#17171B)!important}.card.asub.gold{background:linear-gradient(135deg,#3A2E10,#17140C)!important}.card.asub.diam{background:linear-gradient(135deg,#1E3A5F,#2A1F5C 60%,#140F2A)!important}
 .card.hl.idc.diam{background:linear-gradient(135deg,#1E3A5F,#2A1F5C 60%,#140F2A)!important;border-color:#9BE7FF!important}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+/* Calendrier mois / résultats */
+.mcal{gap:10px}
+.mcal .iconbtn{font-size:20px;color:var(--ink)}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mh{text-align:center;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.06em;padding-bottom:2px}
+.mday{aspect-ratio:1/1.05;border:0;border-radius:10px;background:var(--s2);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;font-family:var(--display);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 2px 4px rgba(0,0,0,.35)}
+.mday b{font-size:14px;line-height:1}
+.mday.out{opacity:.32}
+.mday.today b{color:var(--acc2)}
+.mday.today{box-shadow:0 0 0 1px var(--acc) inset}
+.mday.on{background:linear-gradient(180deg,#8B5CF6,#6D28D9);box-shadow:0 4px 12px rgba(124,58,237,.45)}
+.mday.on b{color:#fff}
+.mdots{display:flex;gap:3px;height:6px}
+.mdots i{width:6px;height:6px;border-radius:50%}
+.dm{background:#FF8B7A}.dt{background:var(--acc2)}.de{background:var(--gold)}
+.mday.on .dt{background:#fff}
+.mres{font-style:normal;font-size:9.5px;font-weight:800;line-height:1;padding:2px 5px;border-radius:5px;background:var(--rc);color:#0A0A0B}
+.rsc{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none;align-self:center}
+.rsc b{font-family:var(--display);font-size:17px}
+.rsc i{font-style:normal;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;background:var(--rc);color:#0A0A0B}
+.rbil{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rbil div{background:#0E0E11;border-radius:10px;padding:8px 4px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.45) inset}
+.rbil b{display:block;font-family:var(--display);font-size:22px;color:var(--rc,var(--ink))}
+.rbil span{font-size:10.5px;color:var(--muted)}
+.rbil b{white-space:nowrap}.rbil div:last-child b{font-size:18px;line-height:26px}
+.forme{display:flex;gap:5px}
+.forme i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--rc);color:#0A0A0B}
+.rrow{padding:10px 12px!important;align-items:center}
+.rbadge{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;font-weight:800;font-family:var(--display);background:var(--rc);color:#0A0A0B;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.rbadge.nos{background:var(--s3);color:var(--muted)}
+.rsc2{font-family:var(--display);font-size:17px}
+.trow{gap:8px;padding:10px 12px}
+.trow .link{font-size:13px;text-align:left}
+.trow [data-act=tRowDel]{font-size:22px;padding:0 6px}
+.t-evt{background:rgba(233,196,106,.14);color:var(--gold)}
+.trow input[data-tf="club"]{min-width:0}
+.tnums{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.tnums label{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:var(--muted);text-align:center}
+.tnums input{text-align:center;padding:7px 2px;min-width:0;width:100%}
 </style>
 
 <div class="app" id="app">
@@ -682,7 +722,7 @@ const FEAT={
   compo:["Compo libre","N'importe quel dispositif, et les joueurs placés au doigt sur le terrain."],
   stats:["Stats et temps de jeu","Minutes, buts et passes décisives, match après match, pour un temps de jeu équitable."],
   debrief:["Debrief de match","Le debrief n'est pas dans l'offre Argent. Avec Or, débriefe chaque match et repars avec ce qu'il faut travailler. Avec Diamant, l'assistant IA pose ses questions et propose la séance."],
-  table:["Classement et import district","Le classement de ta poule et tes matchs de championnat et de coupe, au même endroit."],
+  table:["Résultats et classement","Ton bilan, tes buteurs et le classement de ta poule, au même endroit."],
   teams:["Plusieurs équipes","Jusqu'à 3 équipes avec Or, sans limite avec Diamant."],
   seances:["Séances illimitées","L'offre Argent enregistre une séance par semaine. Or n'a pas de limite."]
 };
@@ -1144,7 +1184,7 @@ function vHome(){
     ["Ton effectif",S.players.length>=cat().n,`${S.players.length} joueur${S.players.length>1?"s":""} sur ${cat().n} minimum en ${cat().prat.toLowerCase()}`,`data-act="tab" data-tab="eff"`],
     ["Les entraînements",S.train.days.length>0&&!!S.train.lieu,S.train.days.length?`${S.train.days.map(d=>DAYS[d]).join(", ")}, ${plage(S.train.h,S.train.end)}${S.train.lieu?"":" · lieu à préciser"}`:"jours, heure, lieu et semaines",`data-act="settings"`],
     ["Le premier match",S.matches.length>0,"championnat, coupe ou amical",`data-act="newMatch"`],
-    ["Le classement",S.table.rows.length>0,"importé du site du district",`data-act="calTable"`]];
+    ["Le classement",S.table.rows.length>0,"les équipes de ta poule",`data-act="calTable"`]];
   const done=steps.filter(s=>s[1]).length;
   if(done<steps.length)h+=`<div class="card"><div class="row sp"><span class="lbl">Pour bien démarrer</span><span class="note tw">${done} / ${steps.length}</span></div>
     <div class="bar"><i style="width:${done/steps.length*100}%;background:var(--acc)"></i></div>
@@ -1525,7 +1565,7 @@ function planPrice(id){const b=bill(),n=ui.clubN||Math.max(PRICE.club.min,DB.tea
   const u=PRICE.club[b];return [fmtE(u*n),b==="saison"?`la saison pour ${n} équipes · ${fmtE(u)} par équipe`:`par mois pour ${n} équipes · ${fmtE(u)} par équipe`]}
 const PLANS=[
   {id:"free",n:"Argent",who:"Gratuit",t:["1 équipe","Effectif, présences et lien parents","Calendrier, convocations, message aux parents","1 séance par semaine, schémas fixes"],no:["Debrief de match","Exercices animés, compo libre, stats"]},
-  {id:"pro",n:"Or",who:"Pour l'éducateur",rec:1,t:["Tout Argent","Debrief de chaque match","Exercices animés étape par étape, séances illimitées","Compo libre, liens entre joueurs, stats et notes","Classement et import district","Jusqu'à 3 équipes (ex. U13 et U15)"],no:["Plans individuels par joueur"]},
+  {id:"pro",n:"Or",who:"Pour l'éducateur",rec:1,t:["Tout Argent","Debrief de chaque match","Exercices animés étape par étape, séances illimitées","Compo libre, liens entre joueurs, stats et notes","Résultats et classement de la poule","Jusqu'à 3 équipes (ex. U13 et U15)"],no:["Plans individuels par joueur"]},
   {id:"max",n:"Diamant",who:"Or + l'assistant IA",t:["Tout Or","Plans individuels pour chaque joueur","Équipes illimitées","Debrief avec l'assistant IA : il pose ses questions, analyse le match et propose la séance","Messages aux parents reformulés par l'IA","Carte coach Diamant"]},];
 function clubSim(){const b=bill(),n=ui.clubN||Math.max(PRICE.club.min,DB.teams.length,8),tot=PRICE.club[b]*n,solo=(b==="saison"?39:4.95)*n;
   return `<div class="sim"><div class="row sp"><span>Nombre d'équipes</span><div class="stepper"><button data-act="clubN" data-v="-1" aria-label="Une équipe de moins">−</button><output>${n}</output><button data-act="clubN" data-v="1" aria-label="Une équipe de plus">+</button></div></div>
@@ -2397,5 +2437,134 @@ A.accDelete=()=>{if(!ui.confirmWipe){ui.confirmWipe=true;renderSheet(true);retur
 document.addEventListener("change",async ev=>{const t=ev.target;if(!t||t.id!=="acc-photo"||!t.files||!t.files[0])return;
   try{DB.acc.photo=await readImg(t.files[0],320,"image/jpeg");save();render(true);topAvatar();toast("Photo de profil mise à jour")}catch(e){toast("Image illisible")}});
 if(S)topAvatar();
+
+/* =================== Calendrier : planning saisi par le coach, vue mois, résultats, classement =================== */
+if(!ui.calSub||ui.calSub==="agenda")ui.calSub="mois";
+SHEETS.add=s=>shAdd(s.kind);
+SHEETS.tableEdit=()=>shTableEdit();
+const MOIS_FR=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+function evRange(from,to){const ev=trainEvents(from,to);S.matches.forEach(m=>{const d=parseK(m.date);if(d>=from&&d<=to)ev.push({type:"M",key:m.id,date:m.date,h:m.h,m})});return ev.sort((a,b)=>(a.date+a.h).localeCompare(b.date+b.h))}
+const resOf=m=>!m.score?null:m.score[0]>m.score[1]?"V":m.score[0]===m.score[1]?"N":"D";
+const resCol=r=>r==="V"?"var(--good)":r==="N"?"var(--warn)":"var(--bad)";
+function evItem(e){
+  const d=parseK(e.date),past=isPast(e.date),db=`<span class="datebox"><span>${d.toLocaleDateString("fr-FR",{weekday:"short"})}</span><b>${d.getDate()}</b></span>`;
+  if(e.type==="T"){const c=presCount(e.key),sea=S.seances[e.date];
+    return `<button class="card li ${past?"past":""}" style="padding:10px 12px" data-act="openTrain" data-key="${e.key}">${db}<span class="grow"><span class="tag ${e.extra&&e.extra.kind==="evt"?"t-evt":"t-train"}">${e.extra?esc(e.extra.label||"Entraînement"):"Entraînement"}</span><div style="margin-top:3px"><b>${plage(e.h,e.end)}</b> · ${sea?esc(THEME_INFO[sea.theme].l):(e.extra&&e.extra.kind==="evt"?esc(e.lieu||""):"séance à préparer")}</div><div class="note tw">${c.P} présents · ${c.A} absents · ${c.N} sans réponse</div></span></button>`}
+  const m=e.m,r=resOf(m);
+  return `<button class="card li ${past?"past":""}" style="padding:10px 12px" data-act="openMatch" data-id="${m.id}" data-sub="${past?"stats":"conv"}">${db}<span class="grow"><span class="tag t-match">${esc(m.comp)}</span><div style="margin-top:3px"><b>${m.dom?"":"@ "}${esc(m.adv)}</b> · ${hh(m.h)}</div><div class="note">${past&&!m.score?"score à saisir":selList(m).length+" sélectionnés"} · ${m.dom?"domicile":"extérieur"}</div></span>${r?`<span class="rsc" style="--rc:${resCol(r)}"><b>${m.score[0]}-${m.score[1]}</b><i>${r}</i></span>`:""}</button>`;
+}
+function vCal(){
+  const sub=ui.calSub;
+  let h=`<div class="h"><h2>Calendrier</h2><button class="btn sm" data-act="calAdd">+ Ajouter</button></div>
+  <div class="seg">${[["mois","Mois"],["agenda","Agenda"],["res","Résultats"],["table","Classement"]].map(([k,l])=>`<button data-act="calSub" data-v="${k}" aria-pressed="${sub===k}">${l}</button>`).join("")}</div>`;
+  if(sub==="table")return h+vTable();
+  if(sub==="res")return h+vResults();
+  if(sub==="mois")return h+vMonth();
+  h+=`<div class="row sp"><span class="note">${S.train.days.length?`Entraînements ${S.train.days.map(d=>DAYS[d]).join(", ")}, ${plage(S.train.h,S.train.end)}${S.train.lieu?" · "+esc(S.train.lieu):""}`:"Aucun jour d'entraînement réglé"}</span><button class="link" data-act="weeks">Semaines</button></div>`;
+  const ev=events(-14,56);
+  if(!ev.length)return h+calEmpty();
+  let wk="";
+  ev.forEach(e=>{const w=monKey(parseK(e.date));if(w!==wk){wk=w;h+=`<div class="lbl" style="margin-top:6px">Semaine du ${parseK(w).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</div>`}h+=evItem(e)});
+  return h;
+}
+function calEmpty(){return `<div class="empty"><b>Ton planning est vide</b><div class="note">Règle tes jours d'entraînement une fois, puis ajoute tes matchs, tournois et autres rendez-vous au fil de la saison.</div><div class="row wrap"><button class="btn sm" data-act="calAdd">+ Ajouter</button><button class="btn sm sec" data-act="settings">Jours d'entraînement</button></div></div>`}
+function vMonth(){
+  const t=TODAY;if(!ui.calM)ui.calM=`${t.getFullYear()}-${pad(t.getMonth()+1)}`;
+  const [y,mo]=ui.calM.split("-").map(Number),first=new Date(y,mo-1,1),last=new Date(y,mo,0),start=addD(first,-((first.getDay()+6)%7)),end=addD(last,(7-last.getDay())%7);
+  const ev=evRange(start,end),by={};ev.forEach(e=>(by[e.date]=by[e.date]||[]).push(e));
+  const tk=dkey(t);if(!ui.calD||ui.calD.slice(0,7)!==ui.calM)ui.calD=tk.slice(0,7)===ui.calM?tk:dkey(first);
+  let cells="";
+  for(let d=new Date(start);d<=end;d=addD(d,1)){const k=dkey(d),es=by[k]||[],out=d.getMonth()!==mo-1,mt=es.find(e=>e.type==="M"),r=mt&&resOf(mt.m);
+    cells+=`<button class="mday ${out?"out":""} ${k===tk?"today":""} ${k===ui.calD?"on":""}" data-act="calDay" data-v="${k}" aria-label="${fmtLong(k)}${es.length?`, ${es.length} événement${es.length>1?"s":""}`:""}"><b>${d.getDate()}</b>${r?`<i class="mres" style="--rc:${resCol(r)}">${r}</i>`:`<span class="mdots">${es.map(e=>`<i class="${e.type==="M"?"dm":e.extra&&e.extra.kind==="evt"?"de":"dt"}"></i>`).join("")}</span>`}</button>`}
+  const nM=ev.filter(e=>e.type==="M"&&e.date.slice(0,7)===ui.calM).length,isE=e=>e.extra&&e.extra.kind==="evt",nT=ev.filter(e=>e.type==="T"&&!isE(e)&&e.date.slice(0,7)===ui.calM).length,nE=ev.filter(e=>isE(e)&&e.date.slice(0,7)===ui.calM).length;
+  const sel=by[ui.calD]||[];
+  return `<div class="card mcal"><div class="row sp"><button class="iconbtn" data-act="calMon" data-v="-1" aria-label="Mois précédent">‹</button><div style="text-align:center"><div class="big">${MOIS_FR[mo-1]} ${y}</div><div class="note">${nM} match${nM>1?"s":""} · ${nT} entraînement${nT>1?"s":""}${nE?` · ${nE} autre${nE>1?"s":""}`:""}</div></div><button class="iconbtn" data-act="calMon" data-v="1" aria-label="Mois suivant">›</button></div>
+  <div class="mgrid">${["L","M","M","J","V","S","D"].map(x=>`<span class="mh">${x}</span>`).join("")}${cells}</div>
+  <div class="legend"><span><i style="background:#FF8B7A"></i>Match</span><span><i style="background:var(--acc2)"></i>Entraînement</span><span><i style="background:var(--gold)"></i>Autre</span></div></div>
+  <div class="row sp"><span class="lbl">${cap(fmtLong(ui.calD))}</span><button class="link" data-act="calAdd" data-date="${ui.calD}">+ Ajouter ce jour</button></div>
+  ${sel.length?sel.map(evItem).join(""):`<div class="note" style="padding:2px 2px 8px">Rien de prévu ce jour-là.</div>`}`;
+}
+function vResults(){
+  const ms=S.matches.filter(m=>isPast(m.date)||m.score).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!ms.length)return `<div class="empty"><b>Pas encore de résultat</b><div class="note">Après chaque match, saisis le score dans l'après-match : il apparaît ici avec les buteurs et ton bilan.</div></div>`;
+  const pl=ms.filter(m=>m.score);let v=0,n=0,d=0,bp=0,bc=0;pl.forEach(m=>{const r=resOf(m);if(r==="V")v++;else if(r==="N")n++;else d++;bp+=m.score[0];bc+=m.score[1]});
+  const forme=pl.slice(0,5).reverse(),sc={},pd={};
+  pl.forEach(m=>Object.entries(m.stats||{}).forEach(([id,s])=>{if(+s.buts)sc[id]=(sc[id]||0)+(+s.buts);if(+s.pd)pd[id]=(pd[id]||0)+(+s.pd)}));
+  const top=(o)=>Object.entries(o).filter(([id])=>P(id)).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  let h=`<div class="card hl"><div class="row sp"><span class="lbl">Bilan de la saison</span><span class="note tw">${pl.length} match${pl.length>1?"s":""}</span></div>
+  <div class="rbil"><div style="--rc:var(--good)"><b>${v}</b><span>Victoires</span></div><div style="--rc:var(--warn)"><b>${n}</b><span>Nuls</span></div><div style="--rc:var(--bad)"><b>${d}</b><span>Défaites</span></div><div><b>${bp}-${bc}</b><span>Buts</span></div></div>
+  ${forme.length?`<div class="row sp"><span class="note">Forme</span><span class="forme">${forme.map(m=>`<i style="--rc:${resCol(resOf(m))}" title="${esc(m.adv)}">${resOf(m)}</i>`).join("")}</span></div>`:""}</div>`;
+  const ts=top(sc),tp=top(pd);
+  if(ts.length||tp.length)h+=`<div class="grid2">${[["Buteurs",ts,"but"],["Passeurs",tp,"passe"]].map(([l,a,u])=>`<div class="card" style="padding:12px"><span class="lbl">${l}</span>${a.length?a.map(([id,k],i)=>`<div class="row sp"><span>${i===0?"🥇 ":""}${esc(P(id).nom)}</span><b class="tw">${k}</b></div>`).join(""):`<div class="note">Aucun ${u} saisi</div>`}</div>`).join("")}</div>`;
+  h+=`<span class="lbl">Tous les matchs</span>`;
+  ms.forEach(m=>{const r=resOf(m),st=m.stats||{},bu=Object.entries(st).filter(([id,s])=>+s.buts&&P(id)).map(([id,s])=>esc(P(id).nom)+(+s.buts>1?" ×"+s.buts:""));
+    h+=`<button class="card li rrow" data-act="openMatch" data-id="${m.id}" data-sub="stats">${r?`<span class="rbadge" style="--rc:${resCol(r)}">${r}</span>`:`<span class="rbadge nos">?</span>`}<span class="grow"><div class="row sp"><b>${m.dom?"":"@ "}${esc(m.adv)}</b>${m.score?`<b class="rsc2 tw">${m.score[0]} - ${m.score[1]}</b>`:`<span class="tag t-match">Score à saisir</span>`}</div><div class="note">${fmtD(m.date)} · ${esc(m.comp)}${bu.length?" · ⚽ "+bu.join(", "):""}</div></span></button>`});
+  return h;
+}
+function vTable(){
+  if(!isPro())return lockedCard("table");
+  const rows=S.table.rows.slice().sort((a,b)=>a.pl-b.pl),b=bilan();
+  let h=`<div class="card"><span class="lbl">Ton bilan en championnat</span>
+    <div class="row sp"><div class="big tw">${b.pts} pts</div><div class="note tw">${b.j} J · ${b.v} V · ${b.n} N · ${b.d} D · diff. ${b.diff>0?"+":""}${b.diff}</div></div><div class="note">Calculé avec les scores saisis dans tes matchs de championnat (victoire 3 pts, nul 1 pt).</div></div>`;
+  if(!rows.length)return h+`<div class="empty"><b>Pas encore de classement</b><div class="note">Ajoute les équipes de ta poule et leurs points. Ta ligne se remplit toute seule avec tes résultats.</div><button class="btn sm" data-act="tableEdit">Remplir le classement</button></div>`;
+  h+=`<div class="card"><div class="row sp"><span class="lbl">Classement de la poule</span><span class="note">${S.table.upd?"maj "+fmtD(S.table.upd):""}</span></div>
+  <div class="scroll"><table><thead><tr><th>#</th><th style="text-align:left">Équipe</th><th>Pts</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr class="${isMe(r.club)?"me":""}"><td class="tw">${r.pl}</td><td style="text-align:left">${esc(r.club)}</td><td class="tw"><b>${r.pts}</b></td><td class="tw">${r.j}</td><td class="tw">${r.g??""}</td><td class="tw">${r.n??""}</td><td class="tw">${r.p??""}</td><td class="tw">${r.diff===""||r.diff==null?"":(r.diff>0?"+":"")+r.diff}</td></tr>`).join("")}
+  </tbody></table></div><button class="btn sm sec" data-act="tableEdit" style="align-self:flex-start">Modifier le classement</button></div>`;
+  return h;
+}
+function shTableEdit(){
+  if(!ui.tEdit){ui.tEdit=S.table.rows.slice().sort((a,b)=>a.pl-b.pl).map(r=>({...r}));if(!ui.tEdit.some(r=>isMe(r.club)))ui.tEdit.unshift({club:S.team.nom+" "+tLabel(S),pts:0,j:0,g:0,n:0,p:0,diff:0})}
+  const F=[["pts","Pts"],["j","J"],["g","G"],["n","N"],["p","P"],["diff","Diff"]];
+  return {title:"Classement de la poule",body:`<div class="note">Ajoute les équipes de ta poule. Le classement se trie tout seul par points puis par différence de buts.</div>
+  ${ui.tEdit.map((r,i)=>`<div class="card trow" data-row="${i}"><div class="row"><input type="text" data-tf="club" value="${esc(r.club)}" placeholder="Nom de l'équipe" aria-label="Équipe ${i+1}" class="grow">${isMe(r.club)?`<span class="tag t-train">Toi</span>`:`<button class="link" data-act="tRowDel" data-v="${i}" aria-label="Retirer">×</button>`}</div>
+  <div class="tnums">${F.map(([k,l])=>`<label><span>${l}</span><input type="text" inputmode="${k==="diff"?"text":"numeric"}" data-tf="${k}" value="${r[k]??""}"></label>`).join("")}</div>
+  ${isMe(r.club)?`<button class="link" data-act="tRowMe" data-v="${i}" style="align-self:flex-start">Remplir avec mes résultats de championnat</button>`:""}</div>`).join("")}
+  <button class="btn sec" data-act="tRowAdd">+ Ajouter une équipe</button>
+  <button class="btn" data-act="tSave">Enregistrer le classement</button>`};
+}
+function tRead(){document.querySelectorAll(".trow").forEach(el=>{const r=ui.tEdit[+el.dataset.row];if(!r)return;el.querySelectorAll("[data-tf]").forEach(i=>{const k=i.dataset.tf,v=i.value.trim();r[k]=k==="club"?v:(v===""?"":(parseInt(v.replace("+",""),10)||0))})})}
+A.tableEdit=()=>{if(!gate("table"))return;ui.tEdit=null;openSheet({t:"tableEdit"})};
+A.import=A.tableEdit;
+A.tRowAdd=()=>{tRead();ui.tEdit.push({club:"",pts:0,j:0,g:0,n:0,p:0,diff:0});renderSheet(true);const l=document.querySelectorAll('.trow [data-tf="club"]');l[l.length-1]?.focus()};
+A.tRowDel=t=>{tRead();ui.tEdit.splice(+t.dataset.v,1);renderSheet(true)};
+A.tRowMe=t=>{tRead();const b=bilan(),r=ui.tEdit[+t.dataset.v];Object.assign(r,{pts:b.pts,j:b.j,g:b.v,n:b.n,p:b.d,diff:b.diff});renderSheet(true);toast("Ta ligne est à jour")};
+A.tSave=()=>{tRead();const rows=ui.tEdit.filter(r=>r.club).map(r=>({...r,pts:+r.pts||0,j:+r.j||0,diff:r.diff===""?0:+r.diff}));
+  rows.sort((a,b)=>b.pts-a.pts||b.diff-a.diff||a.club.localeCompare(b.club));rows.forEach((r,i)=>r.pl=i+1);
+  S.table={rows,upd:dkey(TODAY)};save();ui.tEdit=null;ui.sheet=null;ui.tab="cal";ui.calSub="table";render();toast("Classement enregistré")};
+
+/* Ajouter au planning */
+function shAdd(kind){
+  kind=kind||"M";const date=ui.addDate||dkey(addD(TODAY,7));
+  const seg=`<div class="seg">${[["M","Match"],["T","Entraînement"],["E","Autre"]].map(([k,l])=>`<button data-act="addKind" data-v="${k}" aria-pressed="${kind===k}">${l}</button>`).join("")}</div>`;
+  if(kind==="M")return {title:"Ajouter au planning",body:seg+`<div class="card">
+  <div class="field"><label class="lbl" for="nm-adv">Adversaire</label><input type="text" id="nm-adv" placeholder="Ex. : AS Voisins"></div>
+  <div class="grid2"><div class="field"><label class="lbl" for="nm-date">Date</label><input type="date" id="nm-date" value="${date}"></div><div class="field"><label class="lbl" for="nm-h">Coup d'envoi</label><input type="time" id="nm-h" value="15:00"></div></div>
+  <div class="field"><span class="lbl">Lieu</span><div class="seg"><button data-act="nmdom" data-v="1" aria-pressed="${ui.nmDom!==false}">Domicile</button><button data-act="nmdom" data-v="0" aria-pressed="${ui.nmDom===false}">Extérieur</button></div></div>
+  <div class="field"><label class="lbl" for="nm-lieu">Adresse du terrain</label><input type="text" id="nm-lieu" value="${ui.nmDom===false?"":esc(S.train.lieu)}" placeholder="Stade, ville"></div>
+  <div class="field"><label class="lbl" for="nm-comp">Compétition</label><select id="nm-comp">${["Championnat","Coupe","Coupe du district","Amical","Plateau","Tournoi"].map(c=>`<option>${c}</option>`).join("")}</select></div>
+  <button class="btn" data-act="createMatch">Ajouter le match</button></div>`};
+  const E=kind==="E";
+  return {title:"Ajouter au planning",body:seg+`<div class="card">
+  ${E?`<div class="field"><label class="lbl" for="ad-label">Quoi ?</label><input type="text" id="ad-label" list="evtypes" placeholder="Ex. : Tournoi, réunion parents, stage"><datalist id="evtypes">${["Tournoi","Plateau","Réunion parents","Stage","Sortie d'équipe","Photo d'équipe","Fête du club"].map(x=>`<option value="${x}">`).join("")}</datalist></div>`:`<div class="note">Une séance en plus de tes jours habituels (${S.train.days.length?S.train.days.map(d=>DAYS[d]).join(", "):"aucun jour réglé"}). Elle aura ses présences comme les autres.</div>`}
+  <div class="field"><label class="lbl" for="ad-date">Date</label><input type="date" id="ad-date" value="${date}"></div>
+  <div class="grid2"><div class="field"><label class="lbl" for="ad-h">Début</label><input type="time" id="ad-h" value="${E?"10:00":S.train.h}"></div><div class="field"><label class="lbl" for="ad-end">Fin</label><input type="time" id="ad-end" value="${E?"12:00":S.train.end}"></div></div>
+  <div class="field"><label class="lbl" for="ad-lieu">Lieu</label><input type="text" id="ad-lieu" value="${E?"":esc(S.train.lieu)}" placeholder="Stade, salle, ville"></div>
+  <button class="btn" data-act="createSlot" data-v="${kind}">Ajouter ${E?"l'événement":"l'entraînement"}</button>
+  ${E?"":`<button class="link" data-act="settings" style="align-self:flex-start">Changer mes jours d'entraînement habituels</button>`}</div>`};
+}
+A.calAdd=t=>{ui.addDate=t.dataset.date||null;ui.nmDom=true;openSheet({t:"add",kind:"M"})};
+A.newMatch=()=>{ui.addDate=null;ui.nmDom=true;openSheet({t:"add",kind:"M"})};
+A.addKind=t=>{ui.sheet.kind=t.dataset.v;renderSheet(true)};
+A.createSlot=t=>{const E=t.dataset.v==="E",d=val("ad-date");if(!d){toast("Choisis une date");return}
+  const lab=E?val("ad-label").trim():"Entraînement";if(E&&!lab){toast("Dis ce que c'est : tournoi, réunion…");return}
+  const rep=S.extra.some(x=>x.date===d);
+  const eh=val("ad-h")||S.train.h,ee=val("ad-end");S.extra=S.extra.filter(x=>x.date!==d);
+  S.extra.push({id:uid(),date:d,h:eh,end:minsOf(ee)>minsOf(eh)?ee:addMin(eh,90),lieu:val("ad-lieu").trim()||(E?"":S.train.lieu),label:lab,kind:E?"evt":"train"});S.cancel=S.cancel.filter(k=>k!==d);
+  save();ui.sheet=null;ui.tab="cal";ui.calD=d;ui.calM=d.slice(0,7);if(ui.calSub==="res"||ui.calSub==="table")ui.calSub="mois";render();toast((E?lab:"Entraînement")+(rep?" remplace le créneau du ":" ajouté le ")+fmtD(d))};
+const _cm=A.createMatch;A.createMatch=t=>{const d=val("nm-date");_cm(t);if(!ui.sheet&&d){ui.calD=d;ui.calM=d.slice(0,7);ui.calSub="mois";render(true)}};
+A.calDay=t=>{ui.calD=t.dataset.v;render(true)};
+A.calMon=t=>{const [y,m]=ui.calM.split("-").map(Number),d=new Date(y,m-1+(+t.dataset.v),1);ui.calM=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;ui.calD=null;render(true)};
+A.calTable=()=>{ui.tab="cal";ui.calSub="table";render()};
 </script>
 </body></html>
