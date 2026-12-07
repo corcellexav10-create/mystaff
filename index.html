@@ -358,6 +358,13 @@ h3{font-size:16px;font-weight:600}
 .cpitch.def{box-shadow:inset 0 0 0 2px rgba(242,84,91,.35)}
 .animc .ani{position:relative;padding:7px 0 7px 16px;border-top:1px solid var(--line);font-size:14px}
 .animc .ani:before{content:"";position:absolute;left:2px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--acc2)}
+.plan.pt-free{border-color:#C3C8D1!important;background:linear-gradient(160deg,rgba(195,200,209,.12),transparent 60%)}
+.plan.pt-pro{border-color:#E9C46A!important;background:linear-gradient(160deg,rgba(233,196,106,.16),transparent 60%)}
+.plan.pt-max{border-color:#8EE3FF!important;background:linear-gradient(160deg,rgba(142,227,255,.16),rgba(199,182,255,.08) 50%,transparent 75%)}
+.plan.pt-free>.row b{color:#DDE1E8}.plan.pt-pro>.row b{color:#F5D77E}.plan.pt-max>.row b{color:#B9F2FF}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.cnum input{width:64px;text-align:center;font-size:18px;font-weight:800}
 </style>
 
 <div class="app" id="app">
@@ -573,20 +580,20 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 function plan(){const a=DB.acc;if(a.plan==="trial"&&a.trialEnd&&parseK(a.trialEnd)<TODAY){a.plan="free";a.trialEnd=null;save()}return a.plan}
 const isPro=()=>plan()!=="free";
 const trialLeft=()=>Math.max(0,Math.round((parseK(DB.acc.trialEnd)-TODAY)/864e5));
-const teamOK=i=>i===0||(isPro()&&(plan()==="club"||i<3));
+const teamOK=i=>i===0||(isPro()&&(plan()==="club"||plan()==="max"||i<3));
 const FEAT={
   anim:["Exercices animés","Chaque exercice en schéma animé : déplacements, passes, rotations. Le plus simple pour expliquer un atelier."],
   compo:["Compo libre","N'importe quel dispositif, et les joueurs placés au doigt sur le terrain."],
   stats:["Stats et temps de jeu","Minutes, buts et passes décisives, match après match, pour un temps de jeu équitable."],
-  debrief:["Debriefs illimités","L'offre gratuite donne 2 debriefs par mois. Avec Pro, débriefe chaque match : l'assistant pose ses questions, analyse et propose la séance."],
+  debrief:["Debriefs illimités","L'offre Argent donne 2 debriefs par mois. Avec Or, débriefe chaque match : l'assistant pose ses questions, analyse et propose la séance."],
   table:["Classement et import district","Le classement de ta poule et tes matchs de championnat et de coupe, au même endroit."],
-  teams:["Plusieurs équipes","Jusqu'à 3 équipes avec Pro, sans limite avec l'offre Club."],
-  seances:["Séances illimitées","L'offre gratuite enregistre une séance par semaine. Pro n'a pas de limite."]
+  teams:["Plusieurs équipes","Jusqu'à 3 équipes avec Or, sans limite avec Diamant."],
+  seances:["Séances illimitées","L'offre Argent enregistre une séance par semaine. Or n'a pas de limite."]
 };
 const LOCK='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-const proTag=`<span class="lockb">${LOCK} Pro</span>`;
+const proTag=`<span class="lockb">${LOCK} Or</span>`;
 function gate(f){if(isPro())return true;openSheet({t:"plans",f,back:ui.sheet});return false}
-function lockedCard(f){return `<div class="card hl"><div class="row sp"><span class="lbl">Fonction Pro</span>${proTag}</div><div class="big">${FEAT[f][0]}</div><div class="note">${FEAT[f][1]}</div>
+function lockedCard(f){return `<div class="card hl"><div class="row sp"><span class="lbl">Offre Or</span>${proTag}</div><div class="big">${FEAT[f][0]}</div><div class="note">${FEAT[f][1]}</div>
   <button class="btn" data-act="trial">Essai gratuit 14 jours, sans condition</button><button class="link" data-act="plans" style="align-self:flex-start">Comparer les offres</button></div>`}
 
 const ui={tab:"home",sheet:null,effSub:"joueurs",calSub:"agenda",addP:false,pick:null,chatBusy:false,ob:null,sp:null};
@@ -1167,7 +1174,7 @@ function vDebrief(){
   let h=`<div class="h"><h2>Debrief</h2><span class="sub">${ui.sample?"Assistant Claude":"Analyse intégrée"}</span></div>`;
   const dqm=dkey(TODAY).slice(0,7),dq=DB.acc.dq&&DB.acc.dq.m===dqm?DB.acc.dq.n:0,left=Math.max(0,2-dq),open=S.chat.some(t=>t.role==="user");
   if(!isPro()&&!left&&!open)return h+lockedCard("debrief");
-  if(!isPro())h+=`<div class="note">Offre gratuite : ${open?"debrief en cours":left===1?"1 debrief restant ce mois-ci":"2 debriefs offerts ce mois-ci"}.</div>`;
+  if(!isPro())h+=`<div class="note">Offre Argent : ${open?"debrief en cours":left===1?"1 debrief restant ce mois-ci":"2 debriefs offerts ce mois-ci"}.</div>`;
   const lp=lastPlayed();
   if(lp)h+=`<div class="card" style="padding:10px 12px"><div class="row sp"><span class="lbl">Match analysé</span><span class="sub">${fmtD(lp.date)}</span></div><div><b>${esc(tLabel(S))} ${lp.score[0]} - ${lp.score[1]} ${esc(lp.adv)}</b> <span class="note">· ${Object.keys(lp.stats||{}).length?"stats prises en compte":"pas de stats saisies"}</span></div></div>`;
   else h+=`<div class="note">Aucun score saisi pour l'instant : le debrief marche quand même, raconte simplement le match.</div>`;
@@ -1244,15 +1251,15 @@ function shMatch(id,sub){
     <div class="note">La liste ne contient que les convoqués. Colle le message dans le groupe WhatsApp de l'équipe.</div></div>`;
   }else{
     const sl=selList(m),st=m.stats||(m.stats={}),M=MM();
-    b+=`<div class="card"><span class="lbl">Score</span><div class="row"><span class="grow"><b>${esc(tLabel(S))}</b></span><input type="number" id="sc0" min="0" value="${m.score?m.score[0]:""}" style="width:64px;text-align:center" aria-label="Buts marqués"><span>–</span><input type="number" id="sc1" min="0" value="${m.score?m.score[1]:""}" style="width:64px;text-align:center" aria-label="Buts encaissés"><span class="grow" style="text-align:right"><b>${esc(m.adv)}</b></span></div>
+    b+=`<div class="card"><span class="lbl">Score</span><div class="row"><span class="grow"><b>${esc(tLabel(S))}</b></span><input type="number" inputmode="numeric" id="sc0" min="0" value="${m.score?m.score[0]:""}" style="width:64px;text-align:center" aria-label="Buts marqués"><span>–</span><input type="number" inputmode="numeric" id="sc1" min="0" value="${m.score?m.score[1]:""}" style="width:64px;text-align:center" aria-label="Buts encaissés"><span class="grow" style="text-align:right"><b>${esc(m.adv)}</b></span></div>
     ${isPro()?"":`<button class="btn" data-act="saveStats">Enregistrer le score</button>`}</div>`;
     if(!isPro())b+=lockedCard("stats");
     else b+=`<div class="card"><div class="row sp"><span class="lbl">Stats du soir · ${sl.length} joueurs</span>${priv}</div>
     ${sl.length?`<div class="scroll"><div class="stgrid"><span class="hd" style="text-align:left">Joueur</span><span class="hd">Minutes</span><span class="hd">Buts</span><span class="hd">Passes D.</span>
     ${sl.map(p=>{const s=st[p.id]||{};return `<span><b>${esc(p.nom)}</b> <span class="note">${p.poste}</span></span>
-      <input type="number" min="0" max="${M+15}" data-st="${p.id}" data-f="min" value="${s.min??""}" placeholder="0" aria-label="Minutes jouées par ${esc(p.nom)}">
-      <input type="number" min="0" data-st="${p.id}" data-f="buts" value="${s.buts??""}" placeholder="0" aria-label="Buts de ${esc(p.nom)}">
-      <input type="number" min="0" data-st="${p.id}" data-f="pd" value="${s.pd??""}" placeholder="0" aria-label="Passes décisives de ${esc(p.nom)}">`}).join("")}
+      <input type="number" inputmode="numeric" min="0" max="${M+15}" data-st="${p.id}" data-f="min" value="${s.min??""}" placeholder="0" aria-label="Minutes jouées par ${esc(p.nom)}">
+      <input type="number" inputmode="numeric" min="0" data-st="${p.id}" data-f="buts" value="${s.buts??""}" placeholder="0" aria-label="Buts de ${esc(p.nom)}">
+      <input type="number" inputmode="numeric" min="0" data-st="${p.id}" data-f="pd" value="${s.pd??""}" placeholder="0" aria-label="Passes décisives de ${esc(p.nom)}">`}).join("")}
     </div></div>
     <div class="row wrap sp"><span class="note">Match de ${M} min. Le reste se raconte dans le Debrief.</span><button class="btn sm sec" data-act="fillMin">Titulaires : ${M} min</button></div>`:`<div class="note">Sélectionne les joueurs dans Convocation pour saisir leurs stats.</div>`}
     <div class="row"><button class="btn" data-act="saveStats">Enregistrer</button><button class="btn sec" data-act="debriefThis">Débriefer ce match</button></div></div>`;
@@ -1272,7 +1279,7 @@ function compoBlock(m){let b="";
     ${pos.map(([x,y],i)=>{const pid=slots[i],p=pid&&P(pid);return `<button class="slot ${p?"f":""} ${ui.pick===i?"sel":""}" style="left:${x}%;top:${y}%${fitOf[i]?`;--fit:${fitOf[i]}`:""}" data-slot="${i}" aria-label="Poste ${slotPoste(y)}${p?", "+esc(p.nom):""}"><span class="d">${p?nums[pid]:"+"}</span><span class="n">${p?esc(p.nom):slotPoste(y)}</span></button>`}).join("")}</div>
     ${ch?chemPanel(m,ch,pos,slots,n):""}
     <div class="note">${pro?"Glisse un joueur pour le placer où tu veux. ":""}Touche un poste pour choisir le joueur ou changer son numéro.</div>
-    ${numPid&&P(numPid)?`<div class="row"><label class="lbl grow" for="numEdit">Numéro de ${esc(P(numPid).nom)}</label><input type="number" id="numEdit" min="1" max="99" inputmode="numeric" value="${nums[numPid]??""}" style="width:76px;text-align:center"><button class="btn sm" data-act="setNum" data-v="${numPid}">OK</button></div>`:""}
+    ${numPid&&P(numPid)?`<div class="row"><label class="lbl grow" for="numEdit">Numéro de ${esc(P(numPid).nom)}</label><input type="text" id="numEdit" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="done" value="${nums[numPid]??""}" style="width:76px;text-align:center"><button class="btn sm" data-act="setNum" data-v="${numPid}">OK</button></div>`:""}
     ${ui.pick!=null?`<div class="field"><span class="lbl">${cur?"Remplacer par":"Joueur pour ce poste"} (${slotPoste(pos[ui.pick][1])})</span><div class="chips">${selList(m).filter(p=>!placed.has(p.id)).sort((a,b)=>(a.poste===slotPoste(pos[ui.pick][1])?0:1)-(b.poste===slotPoste(pos[ui.pick][1])?0:1)).map(p=>`<button class="chip" data-act="place" data-v="${p.id}">${esc(p.nom)} <span style="opacity:.6">${p.poste}</span></button>`).join("")||`<span class="note">${selList(m).length?"Tous les convoqués sont placés.":"Sélectionne d'abord les joueurs dans Convocation."}</span>`}${cur?`<button class="chip" data-act="place" data-v="">Retirer du poste</button>`:""}</div></div>`:""}
     <div><span class="lbl">Remplaçants</span><div class="chips" style="margin-top:6px">${bench.map(p=>`<button class="chip" data-act="benchNum" data-v="${p.id}" aria-pressed="${ui.numFor===p.id}">${nums[p.id]} · ${esc(p.nom)}</button>`).join("")||`<span class="note">aucun</span>`}</div></div></div>`;
   return b}
@@ -1309,7 +1316,7 @@ function shSettings(){
   <div class="field"><span class="lbl">Catégorie</span><div class="chips">${Object.keys(CATS).map(k=>`<button class="chip" data-act="stcat" data-v="${k}" aria-pressed="${S.team.cat===k}">${CATS[k].label}</button>`).join("")}</div><div class="note">${cat().prat} · ballon ${cat().ballon}</div></div>
   <div class="field"><span class="lbl">Niveau</span><div class="chips">${Object.entries(NIV).map(([k,n])=>`<button class="chip" data-act="stniv" data-v="${k}" aria-pressed="${(S.team.niveau||"district")===k}">${n.l}</button>`).join("")}</div><div class="note">${niv().c.join(" · ")}</div></div>
   <div class="field"><span class="lbl">À développer cette saison</span><div class="chips">${Object.entries(THEME_INFO).filter(([id])=>themeOK(id,S.team.cat)).map(([id,t])=>`<button class="chip" data-act="stfocus" data-v="${id}" aria-pressed="${(S.team.focus||[]).includes(id)}">${esc(t.l)}</button>`).join("")}</div><div class="note">Jusqu'à 3 priorités : elles orientent les séances proposées et le debrief.</div></div>
-  <div class="field"><label class="lbl" for="st-mm">Durée d'un match (minutes)</label><input type="number" id="st-mm" min="10" max="120" value="${MM()}"><div class="note">Par défaut ${cat().match} min en ${cat().label}. Adapte selon ton district ou ta compétition.</div></div></div>
+  <div class="field"><label class="lbl" for="st-mm">Durée d'un match (minutes)</label><input type="number" inputmode="numeric" id="st-mm" min="10" max="120" value="${MM()}"><div class="note">Par défaut ${cat().match} min en ${cat().label}. Adapte selon ton district ou ta compétition.</div></div></div>
   <div class="card"><span class="lbl">Entraînements réguliers</span>${dayChips("stday",S.train.days)}
   <div class="grid2"><div class="field"><label class="lbl" for="st-h">Début</label><input type="time" id="st-h" value="${S.train.h}"></div><div class="field"><label class="lbl" for="st-end">Fin</label><input type="time" id="st-end" value="${S.train.end}"></div></div>
   <div class="field"><label class="lbl" for="st-lieu">Lieu</label><input type="text" id="st-lieu" value="${esc(S.train.lieu)}" placeholder="Stade, terrain"></div>
@@ -1364,7 +1371,7 @@ function shFamily(key){
   ${S.players.slice().sort((a,b)=>a.nom.localeCompare(b.nom)).map(pl=>`<div class="pname"><b>${esc(pl.nom)}</b><div class="yn"><button class="${p[pl.id]==="P"?"on-p":""}" data-act="pres" data-key="${key}" data-id="${pl.id}" data-v="P">Présent</button><button class="${p[pl.id]==="A"?"on-a":""}" data-act="pres" data-key="${key}" data-id="${pl.id}" data-v="A">Absent</button></div>${p[pl.id]==="A"?`<div class="motifs"><span class="note" style="width:100%">Motif de l'absence${mo[pl.id]?"":" (obligatoire)"} :</span>${MOTIFS.map(x=>`<button class="chip" data-act="motif" data-key="${key}" data-id="${pl.id}" data-v="${x}" aria-pressed="${mo[pl.id]===x}">${x}</button>`).join("")}</div>`:""}</div>`).join("")||`<div class="note">Aucun joueur dans l'effectif.</div>`}`};
 }
 const LEGEND=`<div class="legend" style="padding:8px 14px 0"><span><i style="background:var(--teamA)"></i>Équipe qui travaille</span><span><i style="background:var(--teamB)"></i>Opposition</span><span><i style="background:var(--gk)"></i>Gardien</span><span><i style="background:var(--joker)"></i>Joker / coach</span></div>`;
-const animOrLock=an=>isPro()?regAnim(an)+LEGEND:`<div class="thumb">${animSVG(an,-1)}<span class="lockb">${LOCK} Animation Pro</span></div>${LEGEND}<div style="padding:8px 14px 0"><button class="link" data-act="gate" data-v="anim">Voir l'animation : essai gratuit</button></div>`;
+const animOrLock=an=>isPro()?regAnim(an)+LEGEND:`<div class="thumb">${animSVG(an,-1)}<span class="lockb">${LOCK} Animation Or</span></div>${LEGEND}<div style="padding:8px 14px 0"><button class="link" data-act="gate" data-v="anim">Voir l'animation : essai gratuit</button></div>`;
 function shEx(i){
   const se=ui.curSeance;if(!se)return {title:"Exercice",body:""};
   const b=`<div class="row sp"><span class="note">Glisse pour passer d'un exercice à l'autre</span><span class="note tw">${se.D} min · ${se.eff} joueurs</span></div>
@@ -1391,11 +1398,11 @@ function shView(){
   return {title:"Séance · "+th.l,body:b};
 }
 function shTeams(){
-  const pl=plan(),pn={free:"Gratuit",trial:"Essai Pro",pro:"Pro",club:"Club"}[pl];
+  const pl=plan(),pn={free:"Argent",trial:"Essai Or",pro:"Or",max:"Diamant",club:"Club"}[pl];
   return {title:"Mes équipes",body:`<div class="card"><div class="row sp"><span class="lbl">${DB.teams.length} équipe${DB.teams.length>1?"s":""}</span><span class="note">${esc(DB.acc.club||S.team.nom)}</span></div><div class="list">
   ${DB.teams.map((t,i)=>{const ok=teamOK(i);return `<button class="li" data-act="switchTeam" data-id="${t.id}"><span class="num" style="${t.id===S.id?"background:var(--acc);color:#fff":""}">${esc(t.team.cat.replace("SEN","S").replace("VET","V"))}</span><span class="grow"><b>${esc(tLabel(t))}</b><div class="note">${CATS[t.team.cat].prat} · ${t.players.length} joueurs</div></span>${ok?(t.id===S.id?`<span class="note">active</span>`:`<span class="sub">›</span>`):proTag}</button>`}).join("")}</div>
   <button class="btn sec" data-act="newTeam">+ Ajouter une équipe</button>
-  ${!isPro()&&DB.teams.length>1?`<div class="note">Avec l'offre gratuite, seule la première équipe est accessible. Les autres restent enregistrées.</div>`:""}</div>
+  ${!isPro()&&DB.teams.length>1?`<div class="note">Avec l'offre Argent, seule la première équipe est accessible. Les autres restent enregistrées.</div>`:""}</div>
   <div class="card"><span class="lbl">Mon compte</span>
   <div class="grid2"><div class="field"><label class="lbl" for="ac-coach">Prénom</label><input type="text" id="ac-coach" value="${esc(DB.acc.coach)}"></div><div class="field"><label class="lbl" for="ac-club">Club</label><input type="text" id="ac-club" value="${esc(DB.acc.club)}"></div></div>
   <div class="field"><label class="lbl" for="ac-dist">District</label><input type="text" id="ac-dist" value="${esc(DB.acc.district)}" list="districts"></div>
@@ -1419,25 +1426,24 @@ function planPrice(id){const b=bill(),n=ui.clubN||Math.max(PRICE.club.min,DB.tea
   if(id==="pro")return b==="saison"?[fmtE(39),"la saison, de septembre à juin · soit 3,90 € par mois"]:[fmtE(4.99),"par mois, sans engagement"];
   const u=PRICE.club[b];return [fmtE(u*n),b==="saison"?`la saison pour ${n} équipes · ${fmtE(u)} par équipe`:`par mois pour ${n} équipes · ${fmtE(u)} par équipe`]}
 const PLANS=[
-  {id:"free",n:"Gratuit",t:["1 équipe","Effectif, présences et lien parents","Calendrier, convocations, message aux parents","1 séance par semaine, schémas fixes","2 debriefs de match par mois"],no:["Exercices animés, plans individuels","Compo libre, stats, classement"]},
-  {id:"pro",n:"Pro",who:"Pour l'éducateur",rec:1,t:["Tout le gratuit","Exercices animés étape par étape, séances illimitées","Debriefs illimités et plans individuels par joueur","Compo libre, stats et temps de jeu","Classement et import district","Jusqu'à 3 équipes (ex. U13 et U15)"]},
-  {id:"max",n:"Max",who:"Pro + l'assistant IA",t:["Tout Pro","Debrief avec l'assistant IA : il pose ses questions, analyse le match et propose la séance","Messages aux parents reformulés par l'IA","Carte coach Diamant"]},
-  {id:"club",n:"Club",who:"Pour tout le club, payé par l'association",t:["Pro pour chaque éducateur du club","Comptes éducateurs illimités","Bibliothèque d'exercices partagée entre éducateurs","Vue d'ensemble pour le responsable technique","Facture au nom du club"]}];
+  {id:"free",n:"Argent",who:"Gratuit",t:["1 équipe","Effectif, présences et lien parents","Calendrier, convocations, message aux parents","1 séance par semaine, schémas fixes","2 debriefs de match par mois"],no:["Exercices animés, plans individuels","Compo libre, stats, classement"]},
+  {id:"pro",n:"Or",who:"Pour l'éducateur",rec:1,t:["Tout Argent","Exercices animés étape par étape, séances illimitées","Debriefs illimités et plans individuels par joueur","Compo libre, stats et temps de jeu","Classement et import district","Jusqu'à 3 équipes (ex. U13 et U15)"]},
+  {id:"max",n:"Diamant",who:"Or + l'assistant IA",t:["Tout Or","Équipes illimitées","Debrief avec l'assistant IA : il pose ses questions, analyse le match et propose la séance","Messages aux parents reformulés par l'IA","Carte coach Diamant"]},];
 function clubSim(){const b=bill(),n=ui.clubN||Math.max(PRICE.club.min,DB.teams.length,8),tot=PRICE.club[b]*n,solo=(b==="saison"?39:4.99)*n;
   return `<div class="sim"><div class="row sp"><span>Nombre d'équipes</span><div class="stepper"><button data-act="clubN" data-v="-1" aria-label="Une équipe de moins">−</button><output>${n}</output><button data-act="clubN" data-v="1" aria-label="Une équipe de plus">+</button></div></div>
   <div class="note">Si chaque éducateur prenait Pro de son côté : ${fmtE(solo)}. Avec Club : ${fmtE(tot)}, soit <b style="color:var(--ink)">${fmtE(solo-tot)} d'économie</b>${b==="saison"?" sur la saison":" par mois"}. À partir de ${PRICE.club.min} équipes.</div></div>`}
 function plansHTML(cta){const pl=plan(),b=bill();
   return `<div class="seg" role="group" aria-label="Facturation"><button data-act="bill" data-v="saison" aria-pressed="${b==="saison"}">À la saison</button><button data-act="bill" data-v="mois" aria-pressed="${b==="mois"}">Au mois</button></div>
   <div class="note">${b==="saison"?"La saison couvre septembre à juin : rien à payer pendant la trêve d'été. Revient à 3,90 € par mois au lieu de 4,99 €.":"Au mois, sans engagement : tu arrêtes quand tu veux."}</div>`+
-  PLANS.map(x=>{const [p,s]=planPrice(x.id);return `<div class="plan ${x.rec?"rec":""}"><div class="row sp"><div><b style="font-size:19px">${x.n}</b>${x.who?`<div class="note">${x.who}</div>`:""}</div>${pl===x.id||(pl==="trial"&&x.id==="pro")?`<span class="tag t-priv">${pl==="trial"?"En essai":"Ton offre"}</span>`:x.rec?`<span class="tag t-train">Le plus choisi</span>`:""}</div>
+  PLANS.map(x=>{const [p,s]=planPrice(x.id);return `<div class="plan ${x.rec?"rec":""} pt-${x.id}"><div class="row sp"><div><b style="font-size:19px">${x.n}</b>${x.who?`<div class="note">${x.who}</div>`:""}</div>${pl===x.id||(pl==="trial"&&x.id==="pro")?`<span class="tag t-priv">${pl==="trial"?"En essai":"Ton offre"}</span>`:x.rec?`<span class="tag t-train">Le plus choisi</span>`:""}</div>
   <div class="price">${p} <small>${s}</small></div>${x.id==="club"?clubSim():""}<ul class="ticks">${x.t.map(t=>`<li>${t}</li>`).join("")}${(x.no||[]).map(t=>`<li class="no">${t}</li>`).join("")}</ul>
   ${cta?cta(x):""}</div>`}).join("")}
 function shPlans(f){
   const pl=plan();
-  return {title:"Offres MyStaff",body:`${f&&FEAT[f]?`<div class="card hl"><div class="row sp"><span class="lbl">Fonction Pro</span>${proTag}</div><div class="big">${FEAT[f][0]}</div><div class="note">${FEAT[f][1]}</div></div>`:""}
-  ${pl==="free"?`<button class="btn lg full" data-act="trial">Essai gratuit 14 jours</button><div class="note center">Sans carte bancaire, sans engagement, rien à résilier. À la fin, tu repasses en gratuit et tu gardes tes données.</div>`:""}
-  ${pl==="trial"?`<div class="card"><b>Essai Pro en cours</b><div class="note">Jusqu'au ${fmtLong(DB.acc.trialEnd)} (${trialLeft()} jours). Ensuite, retour automatique au gratuit, sans rien payer.</div></div>`:""}
-  ${plansHTML(x=>x.id==="free"?(pl!=="free"?`<button class="btn sm sec" data-act="setPlan" data-v="free">Revenir au gratuit</button>`:""):x.id==="pro"?(pl!=="pro"?`<button class="btn sm" data-act="setPlan" data-v="pro">Passer à Pro</button>`:""):x.id==="max"?(pl!=="max"?`<button class="btn sm" data-act="setPlan" data-v="max">Passer à Max</button>`:""):(pl!=="club"?`<button class="btn sm sec" data-act="setPlan" data-v="club">Choisir Club</button>`:""))}
+  return {title:"Offres MyStaff",body:`${f&&FEAT[f]?`<div class="card hl"><div class="row sp"><span class="lbl">Offre Or</span>${proTag}</div><div class="big">${FEAT[f][0]}</div><div class="note">${FEAT[f][1]}</div></div>`:""}
+  ${pl==="free"?`<button class="btn lg full" data-act="trial">Essai gratuit 14 jours</button><div class="note center">Sans carte bancaire, sans engagement, rien à résilier. À la fin, tu repasses en Argent et tu gardes tes données.</div>`:""}
+  ${pl==="trial"?`<div class="card"><b>Essai Or en cours</b><div class="note">Jusqu'au ${fmtLong(DB.acc.trialEnd)} (${trialLeft()} jours). Ensuite, retour automatique à l'offre Argent, sans rien payer.</div></div>`:""}
+  ${plansHTML(x=>x.id==="free"?(pl!=="free"?`<button class="btn sm sec" data-act="setPlan" data-v="free">Revenir à Argent</button>`:""):x.id==="pro"?(pl!=="pro"?`<button class="btn sm" data-act="setPlan" data-v="pro">Passer à Or</button>`:""):x.id==="max"?(pl!=="max"?`<button class="btn sm" data-act="setPlan" data-v="max">Passer à Diamant</button>`:""):(pl!=="club"?`<button class="btn sm sec" data-act="setPlan" data-v="club">Choisir Club</button>`:""))}
   <div class="note">Version de démonstration : aucun paiement n'est demandé, l'offre choisie s'active directement.</div>`};
 }
 function shImport(){
@@ -1493,10 +1499,10 @@ function renderOB(){
     <div class="field"><label class="lbl" for="ob-lieu">Lieu</label><input type="text" id="ob-lieu" data-ob="lieu" value="${esc(o.lieu)}" placeholder="Ex. : Stade municipal, synthétique"></div>
     <div class="grid2"><div class="field"><label class="lbl" for="ob-start">Reprise</label><input type="date" id="ob-start" data-ob="start" value="${o.start}"></div><div class="field"><label class="lbl" for="ob-end">Fin de saison</label><input type="date" id="ob-end" data-ob="end" value="${o.end}"></div></div>`;
   }else{
-    body=`<div class="obq">Choisis ton offre</div><div class="note">Commence par l'essai : 14 jours de Pro, sans carte bancaire et sans engagement. Tu repasses en gratuit automatiquement.</div>
-    ${o.cats.length>1?`<div class="note">Tu as choisi ${o.cats.length} équipes : l'offre gratuite n'en ouvre qu'une, Pro jusqu'à 3.</div>`:""}
+    body=`<div class="obq">Choisis ton offre</div><div class="note">Commence par l'essai : 14 jours de l'offre Or, sans carte bancaire et sans engagement. Tu repasses en Argent automatiquement.</div>
+    ${o.cats.length>1?`<div class="note">Tu as choisi ${o.cats.length} équipes : l'offre Argent n'en ouvre qu'une, Or jusqu'à 3, Diamant sans limite.</div>`:""}
     ${plansHTML()}`;
-    nav=`<button class="btn sec" data-act="obBack">Retour</button><div class="grow" style="display:flex;flex-direction:column;gap:8px"><button class="btn lg full" data-act="obFinish" data-v="trial">Commencer l'essai gratuit</button><button class="link" data-act="obFinish" data-v="free">Continuer en gratuit</button></div>`;
+    nav=`<button class="btn sec" data-act="obBack">Retour</button><div class="grow" style="display:flex;flex-direction:column;gap:8px"><button class="btn lg full" data-act="obFinish" data-v="trial">Commencer l'essai gratuit</button><button class="link" data-act="obFinish" data-v="free">Continuer en Argent</button></div>`;
   }
   if(!nav)nav=`<button class="btn sec" data-act="obBack">Retour</button><button class="btn grow" data-act="obNext">Continuer</button>`;
   el.hidden=false;
@@ -1587,7 +1593,7 @@ function render(keep){
   v.innerHTML=VIEWS[ui.tab]();v.scrollTop=keep?y:0;
   document.getElementById("tname").textContent=`${tLabel(S)} · ${S.team.nom}`;
   const pl=plan(),bn=document.getElementById("banner");
-  bn.innerHTML=pl==="free"?`<div class="banner free pad"><span>Offre gratuite</span><button class="btn sm" data-act="trial">Essai Pro gratuit</button></div>`:pl==="trial"?`<div class="banner pad"><span>Essai Pro · encore ${trialLeft()} jour${trialLeft()>1?"s":""}</span><button class="link" data-act="plans">Offres</button></div>`:"";
+  bn.innerHTML=pl==="free"?`<div class="banner free pad"><span>Offre Argent</span><button class="btn sm" data-act="trial">Essai Or gratuit</button></div>`:pl==="trial"?`<div class="banner pad"><span>Essai Or · encore ${trialLeft()} jour${trialLeft()>1?"s":""}</span><button class="link" data-act="plans">Offres</button></div>`:"";
   document.getElementById("tabs").innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${ui.tab===k}" data-act="tab" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</button>`).join("");
   renderSheet(true);
   if(ui.tab==="debrief"&&!keep)v.scrollTop=v.scrollHeight;
@@ -1794,19 +1800,19 @@ const A={
     const season={start:o.start||defSeason().start,end:o.end||defSeason().end};
     DB.teams=o.cats.map(c=>newTeam(c,CATS[c].label,{club:DB.acc.club,coach:DB.acc.coach,days:o.days,h:o.h,end:minsOf(o.end2)>minsOf(o.h)?o.end2:addMin(o.h,90),lieu:o.lieu.trim(),season,niveau:o.niveau}));
     if(t.dataset.v==="trial"){DB.acc.plan="trial";DB.acc.trialEnd=dkey(addD(TODAY,14))}
-    ui.ob=null;useTeam(DB.teams[0].id);resetSp();ui.tab="home";save();render();toast(t.dataset.v==="trial"?"Essai Pro activé pour 14 jours":"C'est parti !")},
+    ui.ob=null;useTeam(DB.teams[0].id);resetSp();ui.tab="home";save();render();toast(t.dataset.v==="trial"?"Essai Or activé pour 14 jours":"C'est parti !")},
   /* équipes et offres */
   teams:()=>openSheet({t:"teams"}),
   switchTeam:t=>{const i=DB.teams.findIndex(x=>x.id===t.dataset.id);if(!teamOK(i)){gate("teams");return}useTeam(t.dataset.id);resetSp();ui.sheet=null;ui.tab="home";save();render();toast(tLabel(S))},
-  newTeam:()=>{if(!isPro()&&DB.teams.length>=1){gate("teams");return}if(plan()!=="club"&&DB.teams.length>=3){toast("Pro : 3 équipes maximum. L'offre Club n'a pas de limite.");openSheet({t:"plans",back:ui.sheet});return}ui.ntCat=S.team.cat;ui.ntLabel=null;ui.sheet={t:"newTeam",back:ui.sheet};renderSheet(false)},
+  newTeam:()=>{if(!isPro()&&DB.teams.length>=1){gate("teams");return}if(plan()!=="club"&&plan()!=="max"&&DB.teams.length>=3){toast("Or : 3 équipes maximum. Diamant n'a pas de limite.");openSheet({t:"plans",back:ui.sheet});return}ui.ntCat=S.team.cat;ui.ntLabel=null;ui.sheet={t:"newTeam",back:ui.sheet};renderSheet(false)},
   ntCat:t=>{ui.ntCat=t.dataset.v;ui.ntLabel=null;renderSheet(true)},
   createTeam:()=>{const c=ui.ntCat||S.team.cat,l=val("nt-label").trim()||CATS[c].label;const nt=newTeam(c,l,{club:S.team.nom,coach:DB.acc.coach,days:S.train.days,h:S.train.h,end:S.train.end,lieu:S.train.lieu,season:S.season});DB.teams.push(nt);useTeam(nt.id);resetSp();ui.sheet=null;ui.tab="home";save();render();toast("Équipe "+l+" créée")},
   saveAcc:()=>{DB.acc.coach=val("ac-coach").trim();DB.acc.club=val("ac-club").trim();DB.acc.district=val("ac-dist").trim();save();toast("Compte enregistré")},
   wipe:()=>{if(ui.confirmDel!=="wipe"){ui.confirmDel="wipe";renderSheet(true);return}try{localStorage.removeItem(KEY)}catch(e){}DB={acc:{coach:"",club:"",district:"",plan:"free",trialEnd:null},teams:[],cur:null};S=null;ui.sheet=null;ui.ob={step:0,coach:"",club:"",district:"",cats:[],days:[2,4],h:"18:30",end2:"20:00",lieu:"",start:defSeason().start,end:defSeason().end};render()},
   plans:()=>openSheet({t:"plans",back:ui.sheet}),
   gate:t=>gate(t.dataset.v),
-  trial:()=>{DB.acc.plan="trial";DB.acc.trialEnd=dkey(addD(TODAY,14));save();if(ui.sheet?.t==="plans")ui.sheet=ui.sheet.back||null;render(true);toast("Essai Pro activé : 14 jours, sans condition")},
-  setPlan:t=>{const v=t.dataset.v;DB.acc.plan=v;DB.acc.trialEnd=null;if(v==="free"){const i=DB.teams.findIndex(x=>x.id===S.id);if(i>0)useTeam(DB.teams[0].id)}save();ui.sheet=null;render();toast(v==="free"?"Offre gratuite":`Offre ${v==="pro"?"Pro":"Club"} activée (démo, sans paiement)`)},
+  trial:()=>{DB.acc.plan="trial";DB.acc.trialEnd=dkey(addD(TODAY,14));save();if(ui.sheet?.t==="plans")ui.sheet=ui.sheet.back||null;render(true);toast("Essai Or activé : 14 jours, sans condition")},
+  setPlan:t=>{const v=t.dataset.v;DB.acc.plan=v;DB.acc.trialEnd=null;if(v==="free"){const i=DB.teams.findIndex(x=>x.id===S.id);if(i>0)useTeam(DB.teams[0].id)}save();ui.sheet=null;render();toast(v==="free"?"Offre Argent activée":`Offre ${v==="pro"?"Or":v==="max"?"Diamant":"Club"} activée (démo, sans paiement)`)},
   /* navigation */
   tab:t=>{ui.tab=t.dataset.tab;ui.sheet=null;render()},
   calSub:t=>{ui.calSub=t.dataset.v;render(true)},
@@ -1950,8 +1956,8 @@ function coachCard(){
   const logo=S.team.logo?`<img src="${S.team.logo}" alt="Logo du club">`:`<span>${esc(initials(club))}</span>`;
   const tile=(v,l,c)=>`<div class="cs${c?" "+c:""}"><b class="tw">${v}</b><small>${l}</small></div>`;
   const demo=DB.acc.demo?`<div class="demob"><span>Compte de démonstration</span><button class="btn sm" data-act="demoReset">Créer mon équipe</button></div>`:"";
-  const pl=plan(),tier=pl==="free"?["silv","Argent","Gratuit"]:pl==="max"?["diam","Diamant","Max"]:["gold","Or",pl==="club"?"Club":pl==="trial"?"Essai Pro":"Pro"];
-  return demo+`<section class="idc ${tier[0]}" aria-label="Carte du coach, niveau ${tier[1]}"><span class="idtier">${tier[1]} · ${tier[2]}</span>
+  const pl=plan(),tier=pl==="free"?["silv","Argent",""]:pl==="max"?["diam","Diamant",""]:["gold","Or",pl==="trial"?"essai":""];
+  return demo+`<section class="idc ${tier[0]}" aria-label="Carte du coach, niveau ${tier[1]}"><span class="idtier">${tier[1]}${tier[2]?" · "+tier[2]:""}</span>
     <div class="idtop">
       <label class="idph" title="Changer la photo">${photo}<input type="file" accept="image/*" id="up-photo" hidden></label>
       <div class="idn"><small>Coach</small><b>${esc(who)}</b><span>${esc(club)} · ${esc(CATS[S.team.cat].label)}</span></div>
@@ -1993,7 +1999,7 @@ function vCompo(){
     ${vpos.map(([x,y],i)=>{const pid=slots[i],p=pid&&P(pid);return `<button class="slot ${p?"f":""} ${isSel("s",i)?"sel":""}" style="left:${x}%;top:${y}%${fitOf[i]?`;--fit:${fitOf[i]}`:""}" data-cs="${i}" aria-label="Poste ${slotPoste(pos[i][1])}${p?", "+esc(p.nom):", libre"}"><span class="d">${p?nums[pid]:"+"}</span><span class="n">${p?esc(p.nom):slotPoste(pos[i][1])}</span></button>`}).join("")}</div>`;
   if(mode!=="base")h+=animCard(mode,pos,slots,m);
   const sp=cs&&(cs.k==="s"?P(slots[cs.i]):P(cs.id));
-  const numRow=sp?(ui.cnum===sp.id?`<div class="row cnum"><label class="lbl grow" for="numEdit">Numéro de ${esc(sp.nom)}</label><input type="number" id="numEdit" min="1" max="99" inputmode="numeric" value="${nums[sp.id]??""}"><button class="btn sm" data-act="setNum" data-v="${sp.id}">OK</button></div>`:`<button class="btn sm sec cnb" data-act="cNum">N° ${nums[sp.id]||"–"} · Modifier le numéro</button>`):"";
+  const numRow=sp?(ui.cnum===sp.id?`<div class="row cnum"><label class="lbl grow" for="numEdit">Numéro de ${esc(sp.nom)}</label><input type="text" id="numEdit" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="done" value="${nums[sp.id]??""}"><button class="btn sm" data-act="setNum" data-v="${sp.id}">OK</button></div>`:`<button class="btn sm sec cnb" data-act="cNum">N° ${nums[sp.id]||"–"} · Modifier le numéro</button>`):"";
   h+=`<div class="chint ${cs?"on":""}">${cs?(sp?`<b>${esc(sp.nom)}</b> sélectionné · touche un autre joueur pour l'échanger${cs.k==="s"?", ou le banc pour le sortir":""}.${numRow}`:`Poste ${slotPoste(pos[cs.i][1])} libre · touche un remplaçant pour le placer.`):"Touche un joueur pour le sélectionner, puis un autre pour les échanger. Tu peux aussi glisser un remplaçant sur un titulaire."}</div>`;
   h+=`<div class="bench" id="cbench"><div class="row sp"><span class="lbl">Banc · ${bench.length}</span>${cs&&cs.k==="s"&&sp?`<button class="btn sm sec" data-act="cToBench">Sortir ${esc(sp.nom)}</button>`:""}</div>
     <div class="btoks">${bench.map(p=>`<button class="btok ${isSel("b",p.id)?"sel":""}" data-cb="${p.id}" aria-label="${esc(p.nom)}, remplaçant"><span class="d">${nums[p.id]||"·"}</span><span class="n">${esc(p.nom)}</span><small>${p.poste}</small></button>`).join("")||`<span class="note">${selList(m).length?"Tous les convoqués sont sur le terrain.":"Personne de convoqué : touche Convocation."}</span>`}</div>
@@ -2073,6 +2079,8 @@ function animCard(mode,pos,slots,m){
   }
   return `<div class="card animc"><span class="lbl">${mode==="off"?"Avec le ballon":"Sans le ballon"} · ${esc(m.formation)}</span>${L.map(t=>`<div class="ani">${t}</div>`).join("")}<div class="note">Les flèches partent du placement de base. Les consignes s'adaptent aux joueurs placés et à leurs qualités.</div></div>`}
 if(S)render();
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="numEdit"){const b=document.querySelector('[data-act="setNum"]');if(b){e.preventDefault();b.click()}}});
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="numEdit")e.target.value=e.target.value.replace(/\D/g,"").slice(0,2)});
 
 /* =================== Effectif : cartes joueurs et onglet Compo =================== */
 function seasonOf(pid){let mj=0,mi=0,b=0,pd=0;S.matches.forEach(m=>{const s=m.stats&&m.stats[pid];if(s&&(+s.min||0)>0){mj++;mi+=+s.min||0;b+=+s.buts||0;pd+=+s.pd||0}});return {mj,mi,b,pd}}
