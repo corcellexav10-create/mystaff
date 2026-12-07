@@ -75,7 +75,7 @@ main>*,.sheet .sb>*,.ob .obb>*{flex-shrink:0}
 .seg button{background:none;border:0;border-radius:8px;padding:8px 4px;font-weight:600;font-size:13px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--s3);color:var(--ink)}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
-input[type=text],input[type=date],input[type=time],input[type=number],input[type=url],select,textarea{background:var(--s2);border:1px solid var(--line2);border-radius:10px;padding:10px 11px;width:100%;min-width:0}
+input[type=text],input[type=email],input[type=date],input[type=time],input[type=number],input[type=url],select,textarea{background:var(--s2);border:1px solid var(--line2);border-radius:10px;padding:10px 11px;width:100%;min-width:0}
 input::placeholder,textarea::placeholder{color:var(--dim)}
 textarea{resize:vertical;line-height:1.45}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -382,13 +382,92 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .cact .cbtns{gap:8px;flex-wrap:wrap}.cact .cbtns .btn{flex:1}
 .cact .csug{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cact{gap:6px;padding:10px 12px}
 .cact .csug .btok{width:100%}
+
+/* ===== Compo façon FIFA ===== */
+.futbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 8px}
+.futbar span{background:linear-gradient(180deg,#1B1B20,#121215);border:1px solid var(--line2);border-radius:10px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;gap:1px}
+.futbar small{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.futbar b{font-family:var(--display,inherit);font-size:19px;font-weight:800;line-height:1.1}
+.cpitch{background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.07),transparent 65%),repeating-linear-gradient(180deg,#145A2E 0 8.333%,#18663A 8.333% 16.666%)!important;border-color:#0E3F20!important}
+.cpitch svg g{stroke:rgba(255,255,255,.55)}
+.slot.fut{width:52px;gap:2px}
+.fut .fcard{position:relative;display:block;width:48px;height:64px;clip-path:polygon(50% 0,100% 7%,100% 87%,50% 100%,0 87%,0 7%);color:#2B1E05;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.fut.gold .fcard{background:linear-gradient(155deg,#FBE9A0 0%,#E2B848 42%,#A97C17 100%)}
+.fut.silv .fcard{background:linear-gradient(155deg,#F6F6F8 0%,#C3C6CD 45%,#868A94 100%);color:#1C1E22}
+.fut.brz .fcard{background:linear-gradient(155deg,#F0C29A 0%,#C27D45 45%,#7E4C24 100%);color:#2A160A}
+.fut .fr{position:absolute;left:6px;top:6px;font-family:var(--display,inherit);font-weight:900;font-size:15px;line-height:1}
+.fut .fpo{position:absolute;left:6px;top:23px;font-size:8px;font-weight:800;letter-spacing:.02em}
+.fut .fnum{position:absolute;right:6px;top:7px;font-size:9px;font-weight:800;opacity:.75}
+.fut .fav{position:absolute;right:5px;top:19px;width:21px;height:21px;border-radius:50%;background:rgba(0,0,0,.16);display:grid;place-items:center;font-weight:900;font-size:12px}
+.fut .fn{position:absolute;left:3px;right:3px;bottom:12px;text-align:center;font-size:8.5px;font-weight:900;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid rgba(0,0,0,.18);padding-top:2px}
+.slot.fut.e .fcard{background:rgba(5,25,12,.55);clip-path:none;border:1.5px dashed rgba(255,255,255,.55);border-radius:8px;color:#fff;filter:none}
+.slot.fut.e .fplus{position:absolute;inset:0 0 14px;display:grid;place-items:center;font-size:22px;font-weight:300}
+.slot.fut.e .fpo{left:0;right:0;top:auto;bottom:8px;text-align:center;font-size:9px}
+.slot.fut .fc{display:block;width:30px;height:4px;border-radius:2px;background:var(--fit,rgba(255,255,255,.25));box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.slot.fut.e .fc{visibility:hidden}
+.fut.sel .fcard{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px #fff) drop-shadow(0 0 2px #fff);transform:scale(1.08)}
+.fut.drop .fcard{transform:scale(1.12);filter:drop-shadow(0 0 7px var(--acc2))}
+.fut .fcard{transition:transform .12s}
+.fbench{flex-wrap:nowrap!important;overflow-x:auto;padding:4px 2px 6px;gap:8px!important;scrollbar-width:none}
+.fbench::-webkit-scrollbar{display:none}
+.btok.fut{width:52px;flex:none;align-items:center}
+.cact .csug .btok.fut{width:auto}
+.btok.fut .fnc{font-size:9px;color:var(--warn);font-weight:700}
+.ghost.fut .fcard,.ghost .fcard{transform:scale(1.1)}
+
+/* ===== Mon compte ===== */
+.avbtn{padding:0;overflow:hidden;border-radius:50%!important;border:2px solid rgba(255,255,255,.18)!important;background:linear-gradient(145deg,#3B2A6B,#1A1033)!important;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.avbtn img{width:100%;height:100%;object-fit:cover;display:block}
+.avbtn span{font-weight:800;font-size:13px;color:#fff}
+.accp{flex-direction:row;align-items:center;gap:14px;background:linear-gradient(135deg,#21184A,#121216)!important}
+.accav{position:relative;width:74px;height:74px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:#2A1A4A;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}
+.accav img{width:100%;height:100%;object-fit:cover}
+.accav span{font-weight:800;font-size:24px}
+.accav i{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:9.5px;font-weight:800;text-align:center;padding:3px 0 5px;background:rgba(0,0,0,.6)}
+.asub{position:relative;overflow:hidden}
+.asub.silv{background:linear-gradient(135deg,#2C2D33,#17171B)!important;border-color:#5B5D66!important}
+.asub.gold{background:linear-gradient(135deg,#3A2E10,#17140C)!important;border-color:#B8912E!important}
+.asub.diam{background:linear-gradient(135deg,#1E3A5F,#2A1F5C 60%,#140F2A)!important;border-color:#9BE7FF!important}
+.atier{font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12)}
+.asub.gold .atier{background:#E2B848;color:#2B1E05}.asub.diam .atier{background:linear-gradient(90deg,#9BE7FF,#E0D4FF);color:#141022}.asub.silv .atier{background:#C3C6CD;color:#1C1E22}
+.alist{gap:0!important;padding-bottom:4px!important}
+.arow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;color:var(--ink);text-align:left;font:inherit}
+.alist .lbl+.arow{border-top:0}
+.arow b{display:block;font-size:14.5px;font-weight:700}.arow small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.arow svg{color:var(--dim);flex:none}
+.arow.danger b,.link.danger{color:var(--bad)}
+
+/* ===== Volume : profondeur, reliefs, lumière ===== */
+body{background:radial-gradient(120% 60% at 50% -10%,#1C1433 0%,#0A0A0B 55%) fixed}
+.card{background:linear-gradient(180deg,#1A1A1F 0%,#131316 100%)!important;border:1px solid rgba(255,255,255,.07)!important;border-top-color:rgba(255,255,255,.12)!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 24px -12px rgba(0,0,0,.8),0 2px 6px rgba(0,0,0,.35);border-radius:16px!important}
+.card.hl{background:linear-gradient(180deg,#22222A 0%,#16161A 100%)!important}
+.btn{box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 -2px 0 rgba(0,0,0,.18) inset,0 6px 14px -6px rgba(0,0,0,.7)!important;background:linear-gradient(180deg,#FFFFFF,#E4E4E7)!important}
+.btn.sec{background:linear-gradient(180deg,#2A2A31,#1E1E23)!important;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 4px 10px -4px rgba(0,0,0,.7)!important}
+.btn:active{transform:translateY(1px) scale(.99)}
+.chip{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 2px 6px rgba(0,0,0,.35)}
+.chip[aria-pressed="true"]{box-shadow:0 0 0 1.5px var(--acc) inset,0 4px 12px -4px rgba(124,58,237,.6)}
+.seg{background:#0E0E11!important;box-shadow:0 2px 6px rgba(0,0,0,.5) inset}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#2E2E36,#222228)!important;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 3px 8px rgba(0,0,0,.5)}
+.tabs{box-shadow:0 -10px 24px rgba(0,0,0,.55);background:linear-gradient(180deg,#141418,#0C0C0E)!important}
+.tabs button[aria-selected="true"] svg{filter:drop-shadow(0 0 6px rgba(124,58,237,.8))}
+.top{box-shadow:0 8px 20px -10px rgba(0,0,0,.8)}
+.iconbtn{box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 4px 10px rgba(0,0,0,.4)}
+.cpitch{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 16px 30px -12px rgba(0,0,0,.9),inset 0 0 40px rgba(0,0,0,.35)!important}
+.bench{background:linear-gradient(180deg,#1A1A1F,#121215)!important;box-shadow:0 10px 24px -12px rgba(0,0,0,.8)}
+.pc{box-shadow:0 10px 20px -8px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.25) inset}
+.idc{box-shadow:0 18px 40px -14px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12) inset}
+.sheet .sh{box-shadow:0 8px 20px -10px rgba(0,0,0,.8)}
+input,select,textarea{box-shadow:0 2px 4px rgba(0,0,0,.35) inset}
+.card.accp{background:linear-gradient(135deg,#21184A,#121216)!important}
+.card.asub.silv{background:linear-gradient(135deg,#2C2D33,#17171B)!important}.card.asub.gold{background:linear-gradient(135deg,#3A2E10,#17140C)!important}.card.asub.diam{background:linear-gradient(135deg,#1E3A5F,#2A1F5C 60%,#140F2A)!important}
+.card.hl.idc.diam{background:linear-gradient(135deg,#1E3A5F,#2A1F5C 60%,#140F2A)!important;border-color:#9BE7FF!important}
 </style>
 
 <div class="app" id="app">
   <header class="top pad" id="top">
     <div class="brand"><span class="mark" aria-hidden="true"></span>MyStaff</div>
     <button class="teamsw" data-act="teams" aria-label="Changer d'équipe"><span id="tname"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button>
-    <button class="iconbtn" data-act="settings" aria-label="Réglages"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <button class="iconbtn avbtn" data-act="account" aria-label="Mon compte"></button>
   </header>
   <div id="banner"></div>
   <main class="pad" id="view"></main>
@@ -1604,7 +1683,7 @@ const VIEWS={home:vHome,cal:vCal,seance:vSeance,eff:vEff,debrief:vDebrief};
 const SHEETS={ex:s=>shEx(s.i||0),view:()=>shView(),train:s=>shTrain(s.key),match:s=>shMatch(s.id,s.sub),player:s=>shPlayer(s.id),settings:()=>shSettings(),weeks:()=>shWeeks(),newMatch:()=>shNewMatch(),family:s=>shFamily(s.key),teams:()=>shTeams(),newTeam:()=>shNewTeam(),plans:s=>shPlans(s.f),import:()=>shImport()};
 function render(keep){
   renderOB();
-  const has=!!S;document.getElementById("top").querySelector(".teamsw").hidden=!has;document.querySelector('[data-act="settings"]').hidden=!has;
+  const has=!!S;document.getElementById("top").querySelector(".teamsw").hidden=!has;if(typeof topAvatar==="function")topAvatar();
   if(!has){["view","tabs","banner"].forEach(i=>document.getElementById(i).innerHTML="");ui.sheet=null;renderSheet(false);return}
   ANIMS.length=0;
   const v=document.getElementById("view"),y=v.scrollTop;
@@ -2009,17 +2088,20 @@ function vCompo(){
   h+=`<div class="chips cmatch">${list.map(x=>`<button class="chip" data-act="effM" data-v="${x.id}" aria-pressed="${x.id===m.id}">${x===lp?"Dernier · ":""}${esc(fmtD(x.date))} · ${esc(x.adv)}</button>`).join("")}</div>`;
   h+=`<div class="row sp cmh"><span><b>${m.dom?"":"@ "}${esc(m.adv)}</b> <span class="note">${esc(m.comp)}${m.score?` · ${m.score[0]}-${m.score[1]}`:""}</span></span><span class="row" style="gap:6px"><button class="chip" data-act="links" aria-pressed="${lk}">Liens</button><button class="btn sm sec" data-act="effConv">Convocation</button></span></div>`;
   h+=`<div class="chips cform">${PRESETS[n].map((f,i)=>`<button class="chip" data-act="form" data-v="${f}" aria-pressed="${!m.pos&&m.formation===f}" ${!pro&&i>2?"disabled":""}>${f}</button>`).join("")}${m.pos?`<button class="chip" aria-pressed="true" data-act="form" data-v="${esc(m.formation)}">Perso · réinitialiser</button>`:""}</div>`;
+  const RT={};S.players.forEach(p=>RT[p.id]=pRate(p,seasonOf(p.id),presRate(p.id)));
+  const onIds=[...placed],teamR=onIds.length?Math.round(onIds.reduce((a,id)=>a+(RT[id]||0),0)/onIds.length):0;
+  h+=`<div class="futbar"><span><small>Note</small><b>${teamR||"–"}</b></span><span><small>Collectif</small><b style="color:${ch?(ch.tot>=65?"var(--good)":ch.tot>=45?"var(--warn)":"var(--bad)"):"inherit"}">${ch?ch.tot:"–"}</b></span><span><small>Schéma</small><b>${esc(m.formation)}</b></span><span><small>Titulaires</small><b>${onIds.length}/${n}</b></span></div>`;
   const mode=ui.cmode||"base",vpos=animPos(pos,mode,m),own=mode!=="base"&&m.anim&&m.anim[mode]&&Object.keys(m.anim[mode]).length;
   h+=`<div class="seg cmode"><button data-act="cmode" data-v="base" aria-pressed="${mode==="base"}">Base</button><button data-act="cmode" data-v="off" aria-pressed="${mode==="off"}">Animation offensive</button><button data-act="cmode" data-v="def" aria-pressed="${mode==="def"}">Animation défensive</button></div>`;
   h+=`<div class="pitch cpitch ${mode!=="base"?"anim "+mode:""}" id="cpitch"><svg viewBox="0 0 68 96" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".35"><rect x="2" y="2" width="64" height="92"/><line x1="2" y1="48" x2="66" y2="48"/><circle cx="34" cy="48" r="8"/><rect x="16" y="2" width="36" height="14"/><rect x="16" y="80" width="36" height="14"/><rect x="26" y="2" width="16" height="5"/><rect x="26" y="89" width="16" height="5"/></g></svg>
     ${mode!=="base"?moveArrows(pos,vpos,slots):""}
     ${ch?chemLines(ch,vpos):""}
-    ${vpos.map(([x,y],i)=>{const pid=slots[i],p=pid&&P(pid);return `<button class="slot ${p?"f":""} ${isSel("s",i)?"sel":""}" style="left:${x}%;top:${y}%${fitOf[i]?`;--fit:${fitOf[i]}`:""}" data-cs="${i}" aria-label="Poste ${slotPoste(pos[i][1])}${p?", "+esc(p.nom):", libre"}"><span class="d">${p?nums[pid]:"+"}</span><span class="n">${p?esc(p.nom):slotPoste(pos[i][1])}</span></button>`}).join("")}</div>`;
+    ${vpos.map(([x,y],i)=>{const pid=slots[i],p=pid&&P(pid),sp=slotPoste(pos[i][1]);return `<button class="slot fut ${p?"f "+futTier(RT[pid]):"e"} ${isSel("s",i)?"sel":""}" style="left:${x}%;top:${y}%${fitOf[i]?`;--fit:${fitOf[i]}`:""}" data-cs="${i}" aria-label="Poste ${sp}${p?", "+esc(p.nom)+", note "+RT[pid]:", libre"}">${p?futCard(p,RT[pid],sp,nums[pid]):`<span class="fcard"><span class="fplus">+</span><span class="fpo">${sp}</span></span>`}<i class="fc"></i></button>`}).join("")}</div>`;
   if(mode!=="base")h+=`<div class="row sp animbar"><span class="note">${pro?"Glisse un joueur sur le terrain pour régler son déplacement.":"Réglage des déplacements : offre Or."}</span>${own?`<button class="btn sm sec" data-act="animReset">Revenir aux déplacements proposés</button>`:""}</div>`+animCard(mode,pos,slots,m);
   const sp=cs&&(cs.k==="s"?P(slots[cs.i]):P(cs.id));
   h+=cActions(m,cs,sp,pos,slots,bench,out,nums,mode);
   h+=`<div class="bench" id="cbench"><div class="row sp"><span class="lbl">Banc · ${bench.length}</span></div>
-    <div class="btoks">${bench.map(p=>`<button class="btok ${isSel("b",p.id)?"sel":""}" data-cb="${p.id}" aria-label="${esc(p.nom)}, remplaçant"><span class="d">${nums[p.id]||"·"}</span><span class="n">${esc(p.nom)}</span><small>${p.poste}</small></button>`).join("")||`<span class="note">${selList(m).length?"Tous les convoqués sont sur le terrain.":"Personne de convoqué : touche Convocation."}</span>`}</div>
+    <div class="btoks fbench">${bench.map(p=>`<button class="btok fut f ${futTier(RT[p.id])} ${isSel("b",p.id)?"sel":""}" data-cb="${p.id}" aria-label="${esc(p.nom)}, remplaçant, note ${RT[p.id]}">${futCard(p,RT[p.id],p.poste,nums[p.id])}</button>`).join("")||`<span class="note">${selList(m).length?"Tous les convoqués sont sur le terrain.":"Personne de convoqué : touche Convocation."}</span>`}</div>
     ${out.length?`<div class="note" style="margin-top:8px">Pas convoqués : ${out.map(p=>esc(p.nom)).join(", ")}.</div>`:""}</div>`;
   if(ch)h+=chemPanel(m,ch,pos,slots,n);
   return h;
@@ -2039,9 +2121,12 @@ function cActions(m,cs,sp,pos,slots,bench,out,nums,mode){
   let sug=bench.slice().sort((a,b)=>score(b)-score(a)).slice(0,4).map(p=>({p,conv:true}));
   if(!sug.some(o=>o.p.poste===post))sug=sug.concat(out.filter(p=>p.poste===post).sort((a,b)=>rt(b)-rt(a)).slice(0,2).map(p=>({p,conv:false})));
   return `<div class="cact"><div class="row sp"><span><b>Poste de ${{GB:"gardien",DEF:"défenseur",MIL:"milieu",ATT:"attaquant"}[post]} libre</b></span>${close}</div>
-    ${sug.length?`<div class="note">Joueurs conseillés, touche pour placer :</div><div class="csug">${sug.map(({p,conv})=>`<button class="btok" data-act="cPick" data-id="${p.id}"><span class="d">${nums[p.id]||"·"}</span><span class="n">${esc(p.nom)}</span><small>${p.poste} · ${rt(p)}${conv?"":" · pas convoqué"}</small></button>`).join("")}</div>`:`<div class="note">Plus personne sur le banc. Convoque d'autres joueurs avec Convocation.</div>`}</div>`}
+    ${sug.length?`<div class="note">Joueurs conseillés, touche pour placer :</div><div class="csug">${sug.map(({p,conv})=>`<button class="btok fut f ${futTier(rt(p))}" data-act="cPick" data-id="${p.id}" aria-label="${esc(p.nom)}${conv?"":", pas convoqué"}">${futCard(p,rt(p),p.poste,nums[p.id])}${conv?"":`<small class="fnc">pas convoqué</small>`}</button>`).join("")}</div>`:`<div class="note">Plus personne sur le banc. Convoque d'autres joueurs avec Convocation.</div>`}</div>`}
 A.cClose=()=>{ui.csel=null;ui.cnum=null;render(true)};
 A.cPick=t=>{const m=curM(),c=ui.csel;if(!m||!c||c.k!=="s")return;const id=t.dataset.id;if(!m.sel[id]){m.sel[id]=true;toast(P(id).nom+" ajouté à la convocation")}cOp(c,{k:"b",id})};
+/* Cartes façon FUT */
+function futTier(r){return r>=75?"gold":r>=65?"silv":"brz"}
+function futCard(p,r,po,num){return `<span class="fcard"><span class="fr">${r}</span><span class="fpo">${po}</span>${num?`<span class="fnum">${num}</span>`:""}<span class="fav">${esc(p.nom[0])}</span><span class="fn">${esc(p.nom)}</span></span>`}
 function cOp(a,b){ui.cnum=null;
   const m=curM();if(!m)return;const s=m.slots||(m.slots={});let msg="";
   if(a.k==="b"&&b.k==="b"){ui.csel=b;render(true);return}
@@ -2262,5 +2347,55 @@ A.demoReset=()=>{try{localStorage.removeItem(KEY)}catch(e){}DB={acc:{coach:"",cl
 (function(){let q=false,had=false;try{q=/[?&]demo\b/.test(location.search)}catch(e){}try{had=!!localStorage.getItem(KEY)}catch(e){}
   if(!q&&had&&DB.acc&&DB.acc.demo&&DB.acc.demo!==5)q=true;
   if(q||!had){DB=demoDB();save();ui.ob=null;useTeam(DB.cur);resetSp();ui.tab="home";ui.sheet=null;ui.effM=null;render();if(q){try{history.replaceState(null,"",location.pathname)}catch(e){}}}})();
+
+/* =================== Mon compte : profil, photo, abonnement, confidentialité =================== */
+SHEETS.account=()=>shAccount();
+SHEETS.privacy=()=>shPrivacy();
+function topAvatar(){const b=document.querySelector('[data-act="account"]');if(!b)return;b.hidden=!S;
+  b.innerHTML=DB.acc.photo?`<img src="${DB.acc.photo}" alt="">`:`<span>${esc(initials(DB.acc.coach||"Coach"))}</span>`}
+const PLAN_N={free:"Argent",trial:"Essai Or",pro:"Or",max:"Diamant",club:"Club"};
+function shAccount(){
+  const a=DB.acc,pl=plan(),tier=pl==="free"?"silv":pl==="max"||pl==="club"?"diam":"gold";
+  const price=pl==="free"?"Gratuit":pl==="trial"?`Gratuit jusqu'au ${fmtLong(a.trialEnd)}`:pl==="club"?"Sur devis":planPrice(pl).join(" ");
+  const row=(act,label,sub,extra="")=>`<button class="arow" data-act="${act}" ${extra}><span class="grow"><b>${label}</b>${sub?`<small>${sub}</small>`:""}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  return {title:"Mon compte",body:`
+  <div class="card accp"><label class="accav" title="Changer la photo">${a.photo?`<img src="${a.photo}" alt="">`:`<span>${esc(initials(a.coach||"Coach"))}</span>`}<i>Modifier</i><input type="file" accept="image/*" id="acc-photo" hidden></label>
+    <div class="grow"><div class="big">Coach ${esc(a.coach||"")}</div><div class="note">${esc(a.club||S.team.nom)}${a.district?" · "+esc(a.district):""}</div></div></div>
+  <div class="card"><span class="lbl">Profil</span>
+    <div class="field"><label class="lbl" for="acc-coach">Prénom ou nom de coach</label><input type="text" id="acc-coach" value="${esc(a.coach||"")}" autocomplete="name"></div>
+    <div class="field"><label class="lbl" for="acc-club">Club</label><input type="text" id="acc-club" value="${esc(a.club||"")}" autocomplete="organization"></div>
+    <div class="field"><label class="lbl" for="acc-mail">E-mail</label><input type="email" id="acc-mail" value="${esc(a.mail||"")}" autocomplete="email" inputmode="email" placeholder="pour recevoir tes factures"></div>
+    <button class="btn" data-act="accSave">Enregistrer</button>
+    ${a.photo?`<button class="link" data-act="accNoPhoto" style="align-self:flex-start">Retirer la photo</button>`:""}</div>
+  <div class="card asub ${tier}"><div class="row sp"><span class="lbl">Abonnement</span><span class="atier">${PLAN_N[pl]||pl}</span></div>
+    <div class="big">${price}</div>
+    <div class="note">${pl==="free"?"Debrief, exercices animés et compo libre avec Or. L'assistant IA avec Diamant.":pl==="trial"?`Encore ${trialLeft()} jours. Ensuite, retour à Argent sans rien payer.`:"Sans engagement : tu arrêtes quand tu veux, tes données restent."}</div>
+    <div class="row wrap" style="gap:8px"><button class="btn sm" data-act="plans">${pl==="free"?"Voir les offres":"Changer d'offre"}</button>${pl!=="free"&&pl!=="trial"?`<button class="btn sm sec" data-act="accPay">Moyen de paiement</button>`:""}</div>
+    ${pl!=="free"?`<button class="link danger" data-act="accCancel" style="align-self:flex-start">${ui.confirmCancel?"Confirmer : repasser en Argent":pl==="trial"?"Arrêter l'essai":"Résilier l'abonnement"}</button>`:""}</div>
+  <div class="card alist"><span class="lbl">Équipe</span>
+    ${row("settings","Réglages de l'équipe",`${esc(tLabel(S))} · entraînements, saison`)}
+    ${row("teams","Mes équipes",`${DB.teams.length} équipe${DB.teams.length>1?"s":""}`)}</div>
+  <div class="card alist"><span class="lbl">Confidentialité</span>
+    ${(()=>{const nm=S.matches.filter(m=>!isPast(m.date)).sort((x,y)=>x.date.localeCompare(y.date))[0];return nm?row("family","Ce que voient les parents","Aperçu du lien famille",`data-key="${nm.id}"`):""})()}
+    ${row("privacy","Mes données","Où elles sont, ce qui est partagé")}
+    ${row("accExport","Exporter mes données","Fichier de sauvegarde de toutes tes équipes")}
+    <button class="arow danger" data-act="accDelete"><span class="grow"><b>${ui.confirmWipe?"Confirmer : tout supprimer":"Supprimer mon compte et mes données"}</b><small>${ui.confirmWipe?"Effectif, matchs, séances : rien ne pourra être récupéré.":"Irréversible"}</small></span></button></div>
+  <div class="note center">MyStaff · version de démonstration</div>`};
+}
+function shPrivacy(){return {title:"Mes données",body:`<div class="card"><span class="lbl">Où sont tes données</span><div class="note">Ton effectif, tes matchs, tes séances et ta photo sont enregistrés sur ce téléphone, dans l'application. Ils ne sont ni vendus ni partagés.</div></div>
+  <div class="card"><span class="lbl">Ce que voient les parents</span><div class="note">Avec le lien famille : le calendrier, les convocations et la réponse présent ou absent. Jamais les notes, les stats, les sélections ni les pourcentages de présence.</div></div>
+  <div class="card"><span class="lbl">L'assistant IA (Diamant)</span><div class="note">Quand tu débriefes avec l'assistant, le résumé du match et les prénoms de l'effectif lui sont envoyés pour répondre. Rien d'autre.</div></div>
+  <div class="card"><span class="lbl">Tes droits</span><div class="note">Tu peux exporter toutes tes données ou les supprimer à tout moment depuis Mon compte.</div></div>`}}
+A.account=()=>{ui.confirmCancel=false;ui.confirmWipe=false;openSheet({t:"account"})};
+A.privacy=()=>openSheet({t:"privacy",back:{t:"account"}});
+A.accSave=()=>{const g=id=>document.getElementById(id)?.value.trim()||"";DB.acc.coach=g("acc-coach")||DB.acc.coach;DB.acc.club=g("acc-club");DB.acc.mail=g("acc-mail");if(S&&DB.acc.club&&!S.team.nom)S.team.nom=DB.acc.club;save();render(true);topAvatar();toast("Profil enregistré")};
+A.accNoPhoto=()=>{delete DB.acc.photo;save();render(true);topAvatar();toast("Photo retirée")};
+A.accPay=()=>toast("Version de démo : aucun paiement n'est enregistré");
+A.accCancel=()=>{if(!ui.confirmCancel){ui.confirmCancel=true;renderSheet(true);return}ui.confirmCancel=false;DB.acc.plan="free";DB.acc.trialEnd=null;save();render(true);topAvatar();toast("Tu es repassé en Argent. Tes données sont gardées.")};
+A.accExport=()=>{const b=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"}),u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="mystaff-sauvegarde.json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast("Sauvegarde téléchargée")};
+A.accDelete=()=>{if(!ui.confirmWipe){ui.confirmWipe=true;renderSheet(true);return}ui.confirmWipe=false;A.demoReset()};
+document.addEventListener("change",async ev=>{const t=ev.target;if(!t||t.id!=="acc-photo"||!t.files||!t.files[0])return;
+  try{DB.acc.photo=await readImg(t.files[0],320,"image/jpeg");save();render(true);topAvatar();toast("Photo de profil mise à jour")}catch(e){toast("Image illisible")}});
+if(S)topAvatar();
 </script>
 </body></html>
