@@ -284,6 +284,13 @@ h3{font-size:16px;font-weight:600}
 .cs.g b{color:var(--good)}.cs.r b{color:var(--bad)}.cs.k{background:var(--acc);grid-column:span 2}.cs.k small{color:rgba(255,255,255,.85)}
 .idst .cs:nth-child(5),.idst .cs:nth-child(6){grid-column:span 1}
 .idhint{margin-top:10px;font-size:12.5px;color:var(--muted);position:relative;z-index:1}
+.pitch svg.links{z-index:1;pointer-events:none}.slot{z-index:2}
+.slot.f .d{box-shadow:0 0 0 2.5px var(--fit,transparent)}
+.chem{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.chtot{font-family:var(--display);font-size:24px}.chtot small{font-size:12px;color:var(--muted);margin-left:2px}
+.chbar{height:6px;border-radius:3px;background:var(--s3);overflow:hidden}.chbar i{display:block;height:100%}
+.chl{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--s2);border-radius:8px}.chl i{width:4px;align-self:stretch;border-radius:2px}
+.chl small{display:block;color:var(--muted);font-size:12px}.chl .grow{min-width:0}
 </style>
 
 <div class="app" id="app">
@@ -1159,12 +1166,14 @@ function shMatch(id,sub){
     const n=cat().n,pos=posOf(m),slots=m.slots||(m.slots={}),nums=numsFor(m),pro=isPro();
     const placed=new Set(Object.entries(slots).filter(([i,v])=>v&&+i<n).map(([i,v])=>v));
     const bench=selList(m).filter(p=>!placed.has(p.id)).sort((a,b)=>(nums[a.id]||99)-(nums[b.id]||99));
-    const cur=ui.pick!=null?slots[ui.pick]:null,numPid=ui.numFor||cur||null;
-    b+=`<div class="card"><div class="row sp"><span class="lbl">Dispositif · ${cat().prat}</span>${priv}</div>
+    const cur=ui.pick!=null?slots[ui.pick]:null,numPid=ui.numFor||cur||null,lk=ui.links!==false,ch=lk?chemistry(m,pos,slots,n):null,fitOf={};if(ch)ch.fits.forEach(f=>fitOf[f.i]=f.col);
+    b+=`<div class="card"><div class="row sp"><span class="lbl">Dispositif · ${cat().prat}</span><span class="row" style="gap:8px"><button class="chip" data-act="links" aria-pressed="${lk}">Liens</button>${priv}</span></div>
     <div class="chips">${PRESETS[n].map((f,i)=>`<button class="chip" data-act="form" data-v="${f}" aria-pressed="${!m.pos&&m.formation===f}" ${!pro&&i>2?"disabled":""}>${f}</button>`).join("")}${!m.pos&&!PRESETS[n].includes(m.formation)?`<button class="chip" aria-pressed="true">${esc(m.formation)}</button>`:""}${m.pos?`<button class="chip" aria-pressed="true" data-act="form" data-v="${esc(m.formation)}">Perso · réinitialiser</button>`:""}</div>
     ${pro?`<div class="row"><input type="text" id="fcustom" placeholder="Autre dispositif, ex. ${n===11?"4-1-3-2":n===8?"2-2-2-1":"1-1-2"}" aria-label="Saisir un dispositif"><button class="btn sm sec" data-act="formCustom">Appliquer</button></div>`:`<button class="row card" data-act="gate" data-v="compo" style="padding:10px 12px;text-align:left"><span class="grow note">Tous les dispositifs et le placement libre au doigt</span>${proTag}</button>`}
     <div class="pitch"><svg viewBox="0 0 68 96" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".35"><rect x="2" y="2" width="64" height="92"/><line x1="2" y1="48" x2="66" y2="48"/><circle cx="34" cy="48" r="8"/><rect x="16" y="2" width="36" height="14"/><rect x="16" y="80" width="36" height="14"/><rect x="26" y="2" width="16" height="5"/><rect x="26" y="89" width="16" height="5"/></g></svg>
-    ${pos.map(([x,y],i)=>{const pid=slots[i],p=pid&&P(pid);return `<button class="slot ${p?"f":""} ${ui.pick===i?"sel":""}" style="left:${x}%;top:${y}%" data-slot="${i}" aria-label="Poste ${slotPoste(y)}${p?", "+esc(p.nom):""}"><span class="d">${p?nums[pid]:"+"}</span><span class="n">${p?esc(p.nom):slotPoste(y)}</span></button>`}).join("")}</div>
+    ${ch?chemLines(ch,pos):""}
+    ${pos.map(([x,y],i)=>{const pid=slots[i],p=pid&&P(pid);return `<button class="slot ${p?"f":""} ${ui.pick===i?"sel":""}" style="left:${x}%;top:${y}%${fitOf[i]?`;--fit:${fitOf[i]}`:""}" data-slot="${i}" aria-label="Poste ${slotPoste(y)}${p?", "+esc(p.nom):""}"><span class="d">${p?nums[pid]:"+"}</span><span class="n">${p?esc(p.nom):slotPoste(y)}</span></button>`}).join("")}</div>
+    ${ch?chemPanel(m,ch,pos,slots,n):""}
     <div class="note">${pro?"Glisse un joueur pour le placer où tu veux. ":""}Touche un poste pour choisir le joueur ou changer son numéro.</div>
     ${numPid&&P(numPid)?`<div class="row"><label class="lbl grow" for="numEdit">Numéro de ${esc(P(numPid).nom)}</label><input type="number" id="numEdit" min="1" max="99" inputmode="numeric" value="${nums[numPid]??""}" style="width:76px;text-align:center"><button class="btn sm" data-act="setNum" data-v="${numPid}">OK</button></div>`:""}
     ${ui.pick!=null?`<div class="field"><span class="lbl">${cur?"Remplacer par":"Joueur pour ce poste"} (${slotPoste(pos[ui.pick][1])})</span><div class="chips">${selList(m).filter(p=>!placed.has(p.id)).sort((a,b)=>(a.poste===slotPoste(pos[ui.pick][1])?0:1)-(b.poste===slotPoste(pos[ui.pick][1])?0:1)).map(p=>`<button class="chip" data-act="place" data-v="${p.id}">${esc(p.nom)} <span style="opacity:.6">${p.poste}</span></button>`).join("")||`<span class="note">${selList(m).length?"Tous les convoqués sont placés.":"Sélectionne d'abord les joueurs dans Convocation."}</span>`}${cur?`<button class="chip" data-act="place" data-v="">Retirer du poste</button>`:""}</div></div>`:""}
@@ -1430,6 +1439,72 @@ function workCard(e){return e.tr?`<div class="work"><div><b>Ce qu'on travaille</
 function orgBlock(bl,se){return `<div class="orgw"><div class="zoomt">Sur ton terrain · ${se.eff} joueurs</div>${orgSVG(bl,se)}</div>`}
 function zoomAn(bl,se){const e=bl.ex;if(bl.k==="m")return e.an;const L=bl.lay;return fillAn(e.an,L&&L.g>1?L.sizes[0]:se.eff,(e.u||0)>0)}
 function zoomTitle(bl,se){const L=bl.lay;if(bl.k==="m")return "Le principe en animation";return L&&L.g>1?`Zoom sur l'atelier 1 · ${L.sizes[0]} joueurs, étape par étape`:`L'exercice en animation · ${se.eff} joueurs`}
+
+/* =================== Compo : liens entre joueurs =================== */
+// Qualités qui se complètent bien côte à côte
+const COMPL=[["Vitesse","Qualité de passe"],["Vitesse","Vision du jeu"],["Jeu de tête","Qualité de passe"],["Récupération","Qualité de passe"],["Récupération","Vision du jeu"],["Impact physique","Vitesse"],["Placement","Vitesse"],["Placement","Impact physique"],["Dribble","Vision du jeu"],["Frappe","Vision du jeu"],["Frappe","Dribble"],["Jeu au pied","Qualité de passe"],["Leadership","Placement"],["Endurance","Récupération"]];
+const ORD={GB:0,DEF:1,MIL:2,ATT:3};
+function posFit(p,slotP){if(!p)return 0;const a=ORD[p.poste],b=ORD[slotP];if(a===b)return 0;if(a===0||b===0)return -35;return Math.abs(a-b)===1?-12:-26}
+// Historique : matchs joués ensemble, clean sheets, buts + passes décisives dans le même match
+function pairHist(a,b,excl){
+  let j=0,cs=0,gp=0;
+  S.matches.forEach(m=>{if(m.id===excl||!m.score||!isPast(m.date)||!m.slots)return;const n=cat().n,on=new Set(Object.entries(m.slots).filter(([i,v])=>v&&+i<n).map(([,v])=>v));
+    if(!on.has(a)||!on.has(b))return;j++;if(m.score[1]===0)cs++;
+    const st=m.stats||{},sa=st[a]||{},sb=st[b]||{};if(((+sa.buts||0)&&(+sb.pd||0))||((+sb.buts||0)&&(+sa.pd||0)))gp++});
+  return {j,cs,gp};
+}
+function linkScore(pa,pb,sa,sb,excl){
+  let sc=45;const why=[];
+  const h=pairHist(pa.id,pb.id,excl);
+  if(h.j){sc+=Math.min(24,h.j*6);why.push(`${h.j} match${h.j>1?"s":""} ensemble`)}
+  const def=s=>s==="DEF"||s==="GB";
+  if(h.cs&&def(sa)&&def(sb)){sc+=Math.min(16,h.cs*8);why.push(`${h.cs} match${h.cs>1?"s":""} sans encaisser`)}
+  if(h.gp){sc+=Math.min(14,h.gp*7);why.push(`${h.gp} but${h.gp>1?"s":""} avec passe D. entre eux`)}
+  const qa=pa.qual||[],qb=pb.qual||[];let c=0;COMPL.forEach(([x,y])=>{if((qa.includes(x)&&qb.includes(y))||(qa.includes(y)&&qb.includes(x)))c++});
+  if(c){sc+=Math.min(14,c*7);why.push("qualités complémentaires")}
+  const fa=posFit(pa,sa),fb=posFit(pb,sb);
+  if(fa||fb){sc+=Math.round((fa+fb)/2);why.push(fa&&fb?"deux joueurs hors poste":`${(fa?pa:pb).nom} hors de son poste`)}
+  sc=Math.max(5,Math.min(100,sc));
+  return {sc,why,col:sc>=65?"var(--good)":sc>=45?"var(--warn)":"var(--bad)",lv:sc>=65?"fort":sc>=45?"moyen":"faible"};
+}
+// Voisins sur le terrain : chaque joueur est relié à ses 2 ou 3 plus proches
+function chemPairs(pos,slots,n){
+  const idx=pos.map((_,i)=>i).filter(i=>i<n&&slots[i]&&P(slots[i]));const pairs=new Map();
+  idx.forEach(i=>{const near=idx.filter(j=>j!==i).map(j=>[j,Math.hypot((pos[i][0]-pos[j][0])*.68,(pos[i][1]-pos[j][1])*.96)]).sort((a,b)=>a[1]-b[1]).filter(([,d],k)=>k<2||(k<3&&d<26));
+    near.forEach(([j])=>{const k=i<j?i+"-"+j:j+"-"+i;if(!pairs.has(k))pairs.set(k,[Math.min(i,j),Math.max(i,j)])})});
+  return [...pairs.values()];
+}
+function chemistry(m,pos,slots,n){
+  const L=chemPairs(pos,slots,n).map(([i,j])=>{const a=P(slots[i]),b=P(slots[j]),sa=slotPoste(pos[i][1]),sb=slotPoste(pos[j][1]);return {i,j,a,b,...linkScore(a,b,sa,sb,m.id)}});
+  const fits=pos.map((q,i)=>{const p=i<n&&slots[i]&&P(slots[i]);if(!p)return null;const f=posFit(p,slotPoste(q[1]));return {i,p,f,col:f===0?"var(--good)":f>=-12?"var(--warn)":"var(--bad)"}}).filter(Boolean);
+  const tot=L.length?Math.round(L.reduce((s,l)=>s+l.sc,0)/L.length):0;
+  return {L,fits,tot};
+}
+function chemLines(ch,pos){
+  return `<svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ch.L.map(l=>{const [x1,y1]=pos[l.i],[x2,y2]=pos[l.j];return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0A0A0B" stroke-width="7" vector-effect="non-scaling-stroke" stroke-linecap="round" opacity=".55"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${l.col}" stroke-width="${l.sc>=65?4:3}" vector-effect="non-scaling-stroke" stroke-linecap="round"${l.sc<45?' stroke-dasharray="5 5"':""}/>`}).join("")}</svg>`;
+}
+// Suggestions : un meilleur joueur pour un poste mal occupé
+function chemTips(m,ch,pos,slots,n){
+  const tips=[],placed=new Set(Object.entries(slots).filter(([i,v])=>v&&+i<n).map(([,v])=>v)),bench=selList(m).filter(p=>!placed.has(p.id));
+  ch.fits.filter(f=>f.f<0).sort((a,b)=>a.f-b.f).slice(0,3).forEach(f=>{const sp=slotPoste(pos[f.i][1]),alt=bench.find(p=>p.poste===sp);
+    tips.push(`<b>${esc(f.p.nom)}</b> (${f.p.poste}) joue ${POSTES[sp].toLowerCase().replace(/s$/,"")} : ses liens baissent.${alt?` Essaie <b>${esc(alt.nom)}</b> à ce poste.`:""}`)});
+  return tips;
+}
+function chemPanel(m,ch,pos,slots,n){
+  if(!ch.L.length)return `<div class="note">Place au moins 2 joueurs pour voir leurs liens.</div>`;
+  const s=[...ch.L].sort((a,b)=>b.sc-a.sc),top=s.slice(0,2),low=s.filter(l=>l.sc<65).slice(-2).reverse(),tips=chemTips(m,ch,pos,slots,n);
+  const row=l=>`<div class="chl"><i style="background:${l.col}"></i><span class="grow"><b>${esc(l.a.nom)} – ${esc(l.b.nom)}</b><small>${esc(l.why.join(" · ")||"pas encore de match ensemble")}</small></span><b class="tw">${l.sc}</b></div>`;
+  return `<div class="chem">
+    <div class="row sp"><span class="lbl">Collectif</span><b class="chtot" style="color:${ch.tot>=65?"var(--good)":ch.tot>=45?"var(--warn)":"var(--bad)"}">${ch.tot}<small>/100</small></b></div>
+    <div class="chbar"><i style="width:${ch.tot}%;background:${ch.tot>=65?"var(--good)":ch.tot>=45?"var(--warn)":"var(--bad)"}"></i></div>
+    <div class="legend"><span><i style="background:var(--good)"></i>Lien fort</span><span><i style="background:var(--warn)"></i>Moyen</span><span><i style="background:var(--bad)"></i>Faible</span></div>
+    ${top.length?`<span class="lbl">Liens forts</span>${top.map(row).join("")}`:""}
+    ${low.length?`<span class="lbl">À renforcer</span>${low.map(row).join("")}`:""}
+    ${tips.length?`<span class="lbl">Suggestions de postes</span>${tips.map(t=>`<div class="note">${t}</div>`).join("")}`:""}
+    <div class="note">Les liens se renforcent avec les matchs joués ensemble, les matchs sans encaisser pour la défense, les buts sur passe décisive entre eux, les qualités qui se complètent et un poste qui correspond au joueur.</div>
+  </div>`;
+}
+
 /* =================== Rendu =================== */
 const VIEWS={home:vHome,cal:vCal,seance:vSeance,eff:vEff,debrief:vDebrief};
 const SHEETS={ex:s=>shEx(s.i||0),view:()=>shView(),train:s=>shTrain(s.key),match:s=>shMatch(s.id,s.sub),player:s=>shPlayer(s.id),settings:()=>shSettings(),weeks:()=>shWeeks(),newMatch:()=>shNewMatch(),family:s=>shFamily(s.key),teams:()=>shTeams(),newTeam:()=>shNewTeam(),plans:s=>shPlans(s.f),import:()=>shImport()};
@@ -1719,6 +1794,7 @@ const A={
   sptheme:t=>{ui.sp.theme=t.dataset.v;ui.sp.prec=null;ui.sp.pk={w:0,s1:0,s2:0};render(true)},
   spprec:t=>{ui.sp.prec=t.dataset.v;ui.sp.pk={w:0,s1:0,s2:0};render(true)},
   swap:t=>{ui.sp.pk[t.dataset.v]++;render(true)},
+  links:()=>{ui.links=ui.links===false;renderSheet(true)},
   spsurf:t=>{ui.sp.surf=t.dataset.v;S.team.surf=t.dataset.v;save();render(true)},
   viewSeance:()=>openSheet({t:"view"}),
   openEx:t=>openSheet({t:"ex",i:+t.dataset.v}),
