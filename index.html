@@ -1440,7 +1440,7 @@ const PRICE={pro:{saison:39,mois:4.99},club:{saison:25,mois:2.99,min:4}};
 const bill=()=>ui.bill||"saison";
 function planPrice(id){const b=bill(),n=ui.clubN||Math.max(PRICE.club.min,DB.teams.length,8);
   if(id==="free")return ["0 €","pour toujours"];
-  if(id==="max")return b==="saison"?[fmtE(49),"la saison, de septembre à juin · soit 4,90 € par mois"]:[fmtE(5.99),"par mois, sans engagement"];
+  if(id==="max")return b==="saison"?[fmtE(89),"la saison, de septembre à juin · soit 8,90 € par mois"]:[fmtE(9.9),"par mois, sans engagement"];
   if(id==="pro")return b==="saison"?[fmtE(39),"la saison, de septembre à juin · soit 3,90 € par mois"]:[fmtE(4.99),"par mois, sans engagement"];
   const u=PRICE.club[b];return [fmtE(u*n),b==="saison"?`la saison pour ${n} équipes · ${fmtE(u)} par équipe`:`par mois pour ${n} équipes · ${fmtE(u)} par équipe`]}
 const PLANS=[
@@ -1452,10 +1452,10 @@ function clubSim(){const b=bill(),n=ui.clubN||Math.max(PRICE.club.min,DB.teams.l
   <div class="note">Si chaque éducateur prenait Pro de son côté : ${fmtE(solo)}. Avec Club : ${fmtE(tot)}, soit <b style="color:var(--ink)">${fmtE(solo-tot)} d'économie</b>${b==="saison"?" sur la saison":" par mois"}. À partir de ${PRICE.club.min} équipes.</div></div>`}
 function plansHTML(cta){const pl=plan(),b=bill();
   return `<div class="seg" role="group" aria-label="Facturation"><button data-act="bill" data-v="saison" aria-pressed="${b==="saison"}">À la saison</button><button data-act="bill" data-v="mois" aria-pressed="${b==="mois"}">Au mois</button></div>
-  <div class="note">${b==="saison"?"La saison couvre septembre à juin : rien à payer pendant la trêve d'été. Revient à 3,90 € par mois au lieu de 4,99 €.":"Au mois, sans engagement : tu arrêtes quand tu veux."}</div>`+
+  <div class="note">${b==="saison"?"La saison couvre septembre à juin : rien à payer pendant la trêve d'été. Or revient à 3,90 € par mois, Diamant à 8,90 €.":"Au mois, sans engagement : tu arrêtes quand tu veux."}</div>`+
   PLANS.map(x=>{const [p,s]=planPrice(x.id);return `<div class="plan ${x.rec?"rec":""} pt-${x.id}"><div class="row sp"><div><b style="font-size:19px">${x.n}</b>${x.who?`<div class="note">${x.who}</div>`:""}</div>${pl===x.id||(pl==="trial"&&x.id==="pro")?`<span class="tag t-priv">${pl==="trial"?"En essai":"Ton offre"}</span>`:x.rec?`<span class="tag t-train">Le plus choisi</span>`:""}</div>
   <div class="price">${p} <small>${s}</small></div>${x.id==="club"?clubSim():""}<ul class="ticks">${x.t.map(t=>`<li>${t}</li>`).join("")}${(x.no||[]).map(t=>`<li class="no">${t}</li>`).join("")}</ul>
-  ${cta?cta(x):""}</div>`}).join("")}
+  ${cta?cta(x):""}</div>`}).join("")+`<div class="plan pt-club"><div class="row sp"><div><b style="font-size:19px">Club</b><div class="note">Écoles de foot, plusieurs équipes</div></div></div><div class="price">Sur devis</div><div class="note">Toutes les équipes du club, un tarif adapté au nombre d'éducateurs, une facture au nom du club.</div></div>`}
 function shPlans(f){
   const pl=plan();
   return {title:"Offres MyStaff",body:`${f&&FEAT[f]?`<div class="card hl"><div class="row sp"><span class="lbl">Offre Or</span>${proTag}</div><div class="big">${FEAT[f][0]}</div><div class="note">${FEAT[f][1]}</div></div>`:""}
