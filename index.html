@@ -375,6 +375,13 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .animbar{gap:8px;margin:8px 0 0;flex-wrap:wrap}
 .cpitch.anim .slot{touch-action:none}
 .pc{position:relative}.pc .pnt{position:absolute;top:9px;right:9px;font-size:11.5px;font-weight:700;padding:2px 6px;border-radius:99px;background:rgba(0,0,0,.35);color:#fff}
+
+/* Compo : panneau d'actions toujours visible */
+.cact{position:sticky;bottom:10px;z-index:6;margin-top:10px;padding:12px;border-radius:14px;background:#17171A;border:1px solid var(--acc);box-shadow:0 10px 30px rgba(0,0,0,.55);display:grid;gap:8px}
+.cact .cax{width:32px;height:32px;border-radius:99px;border:1px solid var(--line2);background:var(--s2);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+.cact .cbtns{gap:8px;flex-wrap:wrap}.cact .cbtns .btn{flex:1}
+.cact .csug{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cact{gap:6px;padding:10px 12px}
+.cact .csug .btok{width:100%}
 </style>
 
 <div class="app" id="app">
@@ -2010,14 +2017,31 @@ function vCompo(){
     ${vpos.map(([x,y],i)=>{const pid=slots[i],p=pid&&P(pid);return `<button class="slot ${p?"f":""} ${isSel("s",i)?"sel":""}" style="left:${x}%;top:${y}%${fitOf[i]?`;--fit:${fitOf[i]}`:""}" data-cs="${i}" aria-label="Poste ${slotPoste(pos[i][1])}${p?", "+esc(p.nom):", libre"}"><span class="d">${p?nums[pid]:"+"}</span><span class="n">${p?esc(p.nom):slotPoste(pos[i][1])}</span></button>`}).join("")}</div>`;
   if(mode!=="base")h+=`<div class="row sp animbar"><span class="note">${pro?"Glisse un joueur sur le terrain pour régler son déplacement.":"Réglage des déplacements : offre Or."}</span>${own?`<button class="btn sm sec" data-act="animReset">Revenir aux déplacements proposés</button>`:""}</div>`+animCard(mode,pos,slots,m);
   const sp=cs&&(cs.k==="s"?P(slots[cs.i]):P(cs.id));
-  const numRow=sp?(ui.cnum===sp.id?`<div class="row cnum"><label class="lbl grow" for="numEdit">Numéro de ${esc(sp.nom)}</label><input type="text" id="numEdit" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="done" value="${nums[sp.id]??""}"><button class="btn sm" data-act="setNum" data-v="${sp.id}">OK</button></div>`:`<button class="btn sm sec cnb" data-act="cNum">N° ${nums[sp.id]||"–"} · Modifier le numéro</button>`):"";
-  h+=`<div class="chint ${cs?"on":""}">${cs?(sp?`<b>${esc(sp.nom)}</b> sélectionné · touche un autre joueur pour l'échanger${cs.k==="s"?", ou le banc pour le sortir":""}.${numRow}`:`Poste ${slotPoste(pos[cs.i][1])} libre · touche un remplaçant pour le placer.`):"Touche un joueur pour le sélectionner, puis un autre pour les échanger. Tu peux aussi glisser un remplaçant sur un titulaire."}</div>`;
-  h+=`<div class="bench" id="cbench"><div class="row sp"><span class="lbl">Banc · ${bench.length}</span>${cs&&cs.k==="s"&&sp?`<button class="btn sm sec" data-act="cToBench">Sortir ${esc(sp.nom)}</button>`:""}</div>
+  h+=cActions(m,cs,sp,pos,slots,bench,out,nums,mode);
+  h+=`<div class="bench" id="cbench"><div class="row sp"><span class="lbl">Banc · ${bench.length}</span></div>
     <div class="btoks">${bench.map(p=>`<button class="btok ${isSel("b",p.id)?"sel":""}" data-cb="${p.id}" aria-label="${esc(p.nom)}, remplaçant"><span class="d">${nums[p.id]||"·"}</span><span class="n">${esc(p.nom)}</span><small>${p.poste}</small></button>`).join("")||`<span class="note">${selList(m).length?"Tous les convoqués sont sur le terrain.":"Personne de convoqué : touche Convocation."}</span>`}</div>
     ${out.length?`<div class="note" style="margin-top:8px">Pas convoqués : ${out.map(p=>esc(p.nom)).join(", ")}.</div>`:""}</div>`;
   if(ch)h+=chemPanel(m,ch,pos,slots,n);
   return h;
 }
+/* Panneau d'actions collé en bas de l'écran : joueur touché ou poste libre */
+function cActions(m,cs,sp,pos,slots,bench,out,nums,mode){
+  if(!cs)return `<div class="chint">${mode==="base"?"Touche un joueur pour changer son numéro ou le sortir. Touche un poste vide pour voir les joueurs conseillés.":"Glisse un joueur pour régler son déplacement. Touche-le pour ses options."}</div>`;
+  const close=`<button class="cax" data-act="cClose" aria-label="Fermer">×</button>`;
+  if(sp){
+    const num=ui.cnum===sp.id?`<div class="row cnum"><label class="lbl grow" for="numEdit">Numéro de ${esc(sp.nom)}</label><input type="text" id="numEdit" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="done" value="${nums[sp.id]??""}"><button class="btn sm" data-act="setNum" data-v="${sp.id}">OK</button></div>`:"";
+    return `<div class="cact"><div class="row sp"><span><b>${nums[sp.id]?nums[sp.id]+" · ":""}${esc(sp.nom)}</b> <span class="note">${sp.poste}${cs.k==="b"?" · remplaçant":""}</span></span>${close}</div>
+      ${num||`<div class="row cbtns"><button class="btn sm sec" data-act="cNum">Modifier le numéro</button>${cs.k==="s"?`<button class="btn sm sec" data-act="cToBench">Mettre sur le banc</button>`:""}</div>`}
+      <div class="note">${cs.k==="s"?"Ou touche un autre joueur pour les échanger.":"Touche un poste sur le terrain pour le faire entrer."}</div></div>`}
+  // poste libre : joueurs conseillés
+  const post=slotPoste(pos[cs.i][1]),rt=p=>pRate(p,seasonOf(p.id),presRate(p.id));
+  const score=p=>(p.poste===post?1000:posFit(p,post)*10)+rt(p);
+  let sug=bench.slice().sort((a,b)=>score(b)-score(a)).slice(0,4).map(p=>({p,conv:true}));
+  if(!sug.some(o=>o.p.poste===post))sug=sug.concat(out.filter(p=>p.poste===post).sort((a,b)=>rt(b)-rt(a)).slice(0,2).map(p=>({p,conv:false})));
+  return `<div class="cact"><div class="row sp"><span><b>Poste de ${{GB:"gardien",DEF:"défenseur",MIL:"milieu",ATT:"attaquant"}[post]} libre</b></span>${close}</div>
+    ${sug.length?`<div class="note">Joueurs conseillés, touche pour placer :</div><div class="csug">${sug.map(({p,conv})=>`<button class="btok" data-act="cPick" data-id="${p.id}"><span class="d">${nums[p.id]||"·"}</span><span class="n">${esc(p.nom)}</span><small>${p.poste} · ${rt(p)}${conv?"":" · pas convoqué"}</small></button>`).join("")}</div>`:`<div class="note">Plus personne sur le banc. Convoque d'autres joueurs avec Convocation.</div>`}</div>`}
+A.cClose=()=>{ui.csel=null;ui.cnum=null;render(true)};
+A.cPick=t=>{const m=curM(),c=ui.csel;if(!m||!c||c.k!=="s")return;const id=t.dataset.id;if(!m.sel[id]){m.sel[id]=true;toast(P(id).nom+" ajouté à la convocation")}cOp(c,{k:"b",id})};
 function cOp(a,b){ui.cnum=null;
   const m=curM();if(!m)return;const s=m.slots||(m.slots={});let msg="";
   if(a.k==="b"&&b.k==="b"){ui.csel=b;render(true);return}
